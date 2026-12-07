@@ -18,6 +18,15 @@ export const GALLERY_CATEGORIES: { id: GalleryCategory; title: string; text: str
   { id: 'built-ins', title: 'Built-Ins & Carpentry', text: 'Shelving, bedroom built-ins, trim and finish carpentry, indoors or out.' },
 ];
 
+// The service page for each photo category (furniture has none). The home page and the
+// gallery link here so the kitchen, bathroom and custom cabinet pages get links from the
+// pages Google already shows most.
+export const SERVICE_PAGE_FOR: Partial<Record<GalleryCategory, { to: string; label: string }>> = {
+  kitchens: { to: '/kitchen-cabinets', label: 'Custom kitchen cabinets' },
+  bathrooms: { to: '/bathroom-vanities', label: 'Bathroom vanities & cabinets' },
+  'built-ins': { to: '/custom-cabinets', label: 'Custom cabinets & built-ins' },
+};
+
 // The first photo in each category is its cover.
 export const GALLERY_PHOTOS: GalleryPhoto[] = [
   { category: 'kitchens', src: '/photos/instagram/kitchen-white-oak-island.jpg', thumb: '/photos/instagram/thumb/kitchen-white-oak-island.jpg', alt: "White oak kitchen with a large island and painted range hood" },

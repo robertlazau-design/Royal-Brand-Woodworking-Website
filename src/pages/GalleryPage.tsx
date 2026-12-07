@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Instagram } from 'lucide-react';
-import { GALLERY_CATEGORIES, GALLERY_PHOTOS, type GalleryCategory } from '../data/gallery';
+import { GALLERY_CATEGORIES, GALLERY_PHOTOS, SERVICE_PAGE_FOR, type GalleryCategory } from '../data/gallery';
 import { Lightbox } from '../components/Lightbox';
 import { BUSINESS } from '../data/business';
 
@@ -51,16 +51,43 @@ export function GalleryPage() {
           </div>
 
           {photos.length ? (
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-3">
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-2 gap-y-4 sm:gap-x-3 sm:gap-y-5">
               {photos.map((p, i) => (
-                <button key={p.src} onClick={() => setOpen(i)} className="relative aspect-square overflow-hidden bg-royal-charcoal group">
-                  <img src={p.thumb} alt={p.alt} loading="lazy" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-                </button>
+                <figure key={p.src}>
+                  <button onClick={() => setOpen(i)} className="relative block w-full aspect-square overflow-hidden bg-royal-charcoal group">
+                    <img src={p.thumb} alt={p.alt} loading="lazy" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                  </button>
+                  {/* The same words as the photo's alt text, shown for everyone; hidden from
+                      screen readers so they don't hear it twice. */}
+                  <figcaption aria-hidden="true" className="mt-1.5 text-xs text-royal-text-muted leading-snug">{p.alt}</figcaption>
+                </figure>
               ))}
             </div>
           ) : (
             <p className="text-center text-royal-text-muted py-16">Photos coming soon.</p>
           )}
+
+          {/* What each room's work is, with a link to its service page. */}
+          <div className="mt-14 pt-10 border-t border-royal-border-light">
+            <h2 className="font-serif text-2xl md:text-3xl font-bold uppercase tracking-wide text-center mb-8">
+              What Robert <span className="text-royal-gold">Builds</span>
+            </h2>
+            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+              {GALLERY_CATEGORIES.map(c => {
+                const page = SERVICE_PAGE_FOR[c.id];
+                return (
+                  <div key={c.id} className="bg-royal-charcoal border border-royal-border p-5">
+                    <h3 className="text-sm font-bold text-white uppercase tracking-wider mb-2">{c.title}</h3>
+                    <p className="text-sm text-royal-text-muted leading-relaxed">{c.text}</p>
+                    <Link to={page ? page.to : '/services'}
+                      className="inline-block mt-3 py-2 text-royal-gold text-xs font-bold uppercase tracking-[0.15em] hover:text-white transition-colors">
+                      {page ? page.label : 'All services'} &rarr;
+                    </Link>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
 
           <div className="mt-10 text-center space-y-4">
             <a href={BUSINESS.instagram} target="_blank" rel="noopener noreferrer"

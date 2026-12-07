@@ -18,8 +18,8 @@ export const PAGES: Record<string, { title: string; description: string }> = {
     description: "Custom kitchen cabinets designed with you, built in Robert Burlacu's Portland shop and installed by him. Get a price before any work starts.",
   },
   '/bathroom-vanities': {
-    title: 'Custom Bathroom Vanities in Portland, OR | Royal Brand',
-    description: 'Custom bathroom vanities made to fit your space and built to handle a humid room, handmade in Portland, OR by woodworker Robert Burlacu.',
+    title: 'Custom Bathroom Vanities & Cabinets in Portland, OR',
+    description: 'Custom bathroom vanities and cabinets made to fit your space and built to handle a humid room, handmade in Portland, OR by woodworker Robert Burlacu.',
   },
   '/custom-cabinets': {
     title: 'Custom Cabinets & Built-Ins in Portland, OR | Royal Brand',
