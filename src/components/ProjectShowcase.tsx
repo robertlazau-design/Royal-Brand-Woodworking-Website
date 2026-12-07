@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChefHat, Bath, Armchair, Hammer, ChevronLeft, ChevronRight, ArrowRight } from 'lucide-react';
-import { GALLERY_CATEGORIES, photosFor, type GalleryCategory } from '../data/gallery';
+import { GALLERY_CATEGORIES, SERVICE_PAGE_FOR, photosFor, type GalleryCategory } from '../data/gallery';
 import { srcSetFor } from '../lib/images';
 
 const ICONS: Record<GalleryCategory, React.ReactNode> = {
@@ -13,7 +13,9 @@ const ICONS: Record<GalleryCategory, React.ReactNode> = {
 
 const SHORT_NAME: Record<GalleryCategory, string> = { kitchens: 'kitchen', bathrooms: 'bathroom', furniture: 'furniture', 'built-ins': 'built-in' };
 
-const SHOP_PHOTO = { src: '/photos/web/powermatic-planer-shop.jpg', alt: 'Robert at the planer in the Royal Brand Woodworking shop' };
+const LINK = 'inline-flex items-center gap-2 py-3 text-royal-gold text-xs font-bold uppercase tracking-[0.15em] hover:text-white transition-colors';
+
+const SHOP_PHOTO ={ src: '/photos/web/powermatic-planer-shop.jpg', alt: 'Robert at the planer in the Royal Brand Woodworking shop' };
 
 // Home page: one big photo (the shop by default). Tapping a category swaps the photo to that
 // category's work; small arrows (or a swipe) step through that category in the same frame.
@@ -107,15 +109,33 @@ export function ProjectShowcase() {
         })}
       </div>
 
-      {category ? (
-        <Link to={`/gallery?c=${category.id}`} className="inline-flex items-center gap-2 mt-3 py-3 text-royal-gold text-xs font-bold uppercase tracking-[0.15em] hover:text-white transition-colors">
-          See all {count} {SHORT_NAME[category.id]} photos <ArrowRight className="w-3.5 h-3.5" />
-        </Link>
-      ) : (
-        <Link to="/services" className="inline-flex items-center gap-2 mt-3 py-3 text-royal-gold text-xs font-bold uppercase tracking-[0.15em] hover:text-white transition-colors">
-          See All Services <ArrowRight className="w-3.5 h-3.5" />
-        </Link>
-      )}
+      {/* Links to the service pages are in the page's HTML from the start (no category picked),
+          so search engines follow them from the home page. */}
+      <div className="flex flex-wrap gap-x-6 mt-3">
+        {category ? (
+          <>
+            <Link to={`/gallery?c=${category.id}`} className={LINK}>
+              See all {count} {SHORT_NAME[category.id]} photos <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+            {SERVICE_PAGE_FOR[category.id] && (
+              <Link to={SERVICE_PAGE_FOR[category.id]!.to} className={LINK}>
+                {SERVICE_PAGE_FOR[category.id]!.label} <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            )}
+          </>
+        ) : (
+          <>
+            {Object.values(SERVICE_PAGE_FOR).map(s => (
+              <Link key={s!.to} to={s!.to} className={LINK}>
+                {s!.label} <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            ))}
+            <Link to="/services" className={LINK}>
+              All services <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          </>
+        )}
+      </div>
     </div>
   );
 }

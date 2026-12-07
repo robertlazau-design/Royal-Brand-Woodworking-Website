@@ -102,7 +102,7 @@ export const SERVICE_PAGES: Record<ServicePath, ServicePageData> = {
     path: '/bathroom-vanities',
     label: 'Bathroom Vanities',
     eyebrow: 'Bathroom Remodels',
-    h1: ['Custom Bathroom Vanities', 'in Portland'],
+    h1: ['Custom Bathroom Vanities & Cabinets', 'in Portland'],
     lead: "Vanities and cabinets made to fit your bathroom exactly: sized to your space, built to handle a humid room, and made by hand in Robert's Portland shop.",
     hero: { src: '/photos/instagram/bath-walnut-inset-vanity.jpg', alt: 'Inset walnut vanity in a guest bathroom' },
     pointsHeading: 'Made for Your Bathroom',
