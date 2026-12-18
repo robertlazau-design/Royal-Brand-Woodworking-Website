@@ -37,6 +37,10 @@ export const PAGES: Record<string, { title: string; description: string }> = {
     title: 'Book an In-Home Cabinet Estimate in Portland | Royal Brand',
     description: 'Have Robert measure and talk through your kitchen, bath or furniture project. The $150 estimate fee is credited toward your project if you go ahead.',
   },
+  '/contact': {
+    title: 'Contact Royal Brand Woodworking | Portland Cabinet Maker',
+    description: 'Call, email or message Robert Burlacu about custom cabinets, vanities, built-ins or doors. Royal Brand Woodworking, 6712 NE 46th Ave, Portland, OR.',
+  },
   '/about': {
     title: 'About Robert Burlacu, Portland Cabinet Maker | Royal Brand',
     description: 'Meet Robert Burlacu, the third-generation woodworker behind Royal Brand Woodworking in Portland, OR. Licensed, bonded & insured (CCB# 210239).',

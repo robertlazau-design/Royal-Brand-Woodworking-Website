@@ -56,11 +56,12 @@ export function Hero() {
       {/* Content Container */}
       <div className="relative z-20 w-full max-w-7xl mx-auto px-6 md:px-12 pt-[245px] pb-12 md:py-0 flex flex-col justify-center h-full">
         <div className="max-w-2xl md:pl-8">
-          <p className="text-royal-gold text-sm font-bold uppercase tracking-[0.2em] mb-6 animate-fade-in-up">
-            Portland, Oregon
-          </p>
-
+          {/* "Portland, Oregon" sits inside the h1 so the page's main heading names the city,
+              without making the big headline longer (it has to fit a 1366x768 laptop). */}
           <h1 className="font-serif text-4xl md:text-6xl lg:text-7xl text-white font-bold leading-[1.05] uppercase mb-6 drop-shadow-lg">
+            <span className="block font-sans text-royal-gold text-sm font-bold tracking-[0.2em] leading-5 mb-6 drop-shadow-none animate-fade-in-up">
+              Portland, Oregon
+            </span>
             <span className="block animate-fade-in-up delay-100">Custom Cabinets</span>
             <span className="block animate-fade-in-up delay-200">&amp; Furniture, <span className="gold-shimmer">Built by Hand.</span></span>
           </h1>

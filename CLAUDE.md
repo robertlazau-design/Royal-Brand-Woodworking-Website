@@ -36,7 +36,8 @@ Royal Brand Woodworking, Portland, OR. Live at https://www.royalbrandwoodworking
    The IndexNow GitHub Action pings Bing with the changed URLs after the merge deploys.
 
 ## Files
-- src/data/business.ts: name, phone, address, CCB#, Instagram, form lead-source choices. Change contact details here.
+- src/data/business.ts: name, phone, address, CCB#, Instagram, workshop hours (HOURS, same as the Google profile), form lead-source choices. Change contact details here; if hours change, also change index.html's openingHoursSpecification and the Google profile.
+- src/pages/ContactPage.tsx: /contact, a free message form (Web3Forms) plus phone, email, address and hours. The paid in-home estimate stays on /booking. Old /contact-us redirects here.
 - src/data/pages.ts: every page's title and description.
 - src/data/gallery.ts, public/photos/web: project photos.
 - src/data/servicePages.ts + src/pages/ServiceDetailPage.tsx: the kitchen cabinets, bathroom vanities and custom cabinets pages.
@@ -48,7 +49,7 @@ Royal Brand Woodworking, Portland, OR. Live at https://www.royalbrandwoodworking
 ## Lead events and Speed Insights
 - src/lib/leadEvents.ts counts leads as Vercel Web Analytics custom events (Pro plan): `Call Click`, `Email Click` and `Directions Click` from one click listener started in src/main.tsx.
 - src/lib/submitForm.ts sends `Form Sent` (page + how they found us) when Web3Forms accepts a form, and `Form Error` (page) when it doesn't.
-- Two properties per event at most (Pro's limit). `spot` comes from the nearest `data-spot` (`hero`, `bottom`, `mobile-bar`), else header (nav), footer, the section id, or page.
+- Two properties per event at most (Pro's limit). `spot` comes from the nearest `data-spot` (`hero`, `bottom`, `mobile-bar`, `contact`), else header (nav), footer, the section id, or page.
 - Never put names, phone numbers, emails, addresses or message text in an event.
 - Speed Insights: `<SpeedInsights />` next to `<Analytics />` in src/App.tsx.
 

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { RoyalLogo } from './RoyalLogo';
-import { BUSINESS } from '../data/business';
+import { BUSINESS, HOURS } from '../data/business';
 import { useDialog } from '../lib/useDialog';
 import { Mail, Phone, MapPin, Clock, Star, ChevronRight, X, Instagram } from 'lucide-react';
 
@@ -15,6 +15,7 @@ const FOOTER_LINKS = [
   { label: 'Gallery', to: '/gallery' },
   { label: 'Custom Doors', to: '/order' },
   { label: 'Book an Estimate', to: '/booking' },
+  { label: 'Contact', to: '/contact' },
 ];
 
 export function Footer() {
@@ -59,7 +60,7 @@ export function Footer() {
 
             <p className="flex items-start gap-2 text-sm text-gray-300">
               <Clock className="w-4 h-4 text-royal-gold shrink-0 mt-0.5" />
-              <span>Mon–Fri 7am–5pm · Evening visits until 8pm · Sat by appointment<br /><span className="text-royal-text-muted">{BUSINESS.street}, {BUSINESS.cityStateZip}</span></span>
+              <span>{HOURS.short} · {HOURS.evenings}<br /><span className="text-royal-text-muted">{BUSINESS.street}, {BUSINESS.cityStateZip}</span></span>
             </p>
 
             <ul className="grid grid-cols-2 gap-x-4 text-sm border-t border-royal-border pt-4">
@@ -172,34 +173,15 @@ export function Footer() {
                 Workshop Hours
               </h4>
               <ul className="space-y-2.5 text-sm">
-                <li className="flex items-center gap-3">
-                  <Clock className="w-3.5 h-3.5 text-royal-gold shrink-0" />
-                  <div className="flex justify-between w-full">
-                    <span className="text-royal-text-muted font-light">Mon – Fri</span>
-                    <span className="text-white font-light">7:00 AM – 5:00 PM</span>
-                  </div>
-                </li>
-                <li className="flex items-center gap-3">
-                  <Clock className="w-3.5 h-3.5 text-royal-gold shrink-0" />
-                  <div className="flex justify-between w-full">
-                    <span className="text-royal-text-muted font-light">Evening Visits</span>
-                    <span className="text-white font-light">Until 8:00 PM</span>
-                  </div>
-                </li>
-                <li className="flex items-center gap-3">
-                  <Clock className="w-3.5 h-3.5 text-royal-gold shrink-0" />
-                  <div className="flex justify-between w-full">
-                    <span className="text-royal-text-muted font-light">Saturday</span>
-                    <span className="text-white font-light">By Appointment</span>
-                  </div>
-                </li>
-                <li className="flex items-center gap-3">
-                  <Clock className="w-3.5 h-3.5 text-royal-text-muted/70 shrink-0" />
-                  <div className="flex justify-between w-full">
-                    <span className="text-royal-text-muted font-light">Sunday</span>
-                    <span className="text-royal-text-muted font-light">Closed</span>
-                  </div>
-                </li>
+                {HOURS.rows.map(row => (
+                  <li key={row.days} className="flex items-center gap-3">
+                    <Clock className={`w-3.5 h-3.5 shrink-0 ${row.closed ? 'text-royal-text-muted/70' : 'text-royal-gold'}`} />
+                    <div className="flex justify-between w-full">
+                      <span className="text-royal-text-muted font-light">{row.days}</span>
+                      <span className={`font-light ${row.closed ? 'text-royal-text-muted' : 'text-white'}`}>{row.time}</span>
+                    </div>
+                  </li>
+                ))}
               </ul>
 
               {/* CTA Buttons */}

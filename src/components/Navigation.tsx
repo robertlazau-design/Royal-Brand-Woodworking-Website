@@ -12,6 +12,7 @@ const navLinks = [
   { label: 'Services', href: '/services' },
   { label: 'Gallery', href: '/gallery' },
   { label: 'Custom Doors', href: '/order' },
+  { label: 'Contact', href: '/contact' },
 ];
 
 export function Navigation() {
@@ -51,7 +52,7 @@ export function Navigation() {
         </div>
 
         {/* Desktop Links */}
-        <div className="hidden md:flex items-center justify-center gap-5 lg:gap-6 xl:gap-8 flex-1 px-4">
+        <div className="hidden lg:flex items-center justify-center gap-5 lg:gap-6 xl:gap-8 flex-1 px-4">
           {navLinks.map((link) => {
             const isActive = location.pathname === link.href;
             return (
@@ -74,7 +75,7 @@ export function Navigation() {
         </div>
 
         {/* Desktop CTA */}
-        <div className="hidden md:flex flex-shrink-0 items-center gap-5">
+        <div className="hidden lg:flex flex-shrink-0 items-center gap-5">
           <a href={BUSINESS.phoneHref} className="hidden xl:flex items-center gap-2 text-white text-sm font-bold hover:text-royal-gold transition-colors">
             <Phone className="w-4 h-4 text-royal-gold" /> {BUSINESS.phoneDisplay}
           </a>
@@ -84,7 +85,7 @@ export function Navigation() {
         </div>
 
         {/* Mobile: call + menu */}
-        <div className="md:hidden flex items-center gap-1">
+        <div className="lg:hidden flex items-center gap-1">
         <a href={BUSINESS.phoneHref} aria-label={`Call ${BUSINESS.phoneDisplay}`} className="p-2 text-royal-gold">
           <Phone className="w-5 h-5" />
         </a>
@@ -104,13 +105,13 @@ export function Navigation() {
       {/* Tap outside the phone menu to close it */}
       {/* (Rendered on <body>: the nav's blur effect would otherwise shrink a fixed overlay to the nav's size.) */}
       {mobileOpen && createPortal(
-        <div className="md:hidden fixed inset-0 bg-black/60 z-40" onClick={() => setMobileOpen(false)} aria-hidden />,
+        <div className="lg:hidden fixed inset-0 bg-black/60 z-40" onClick={() => setMobileOpen(false)} aria-hidden />,
         document.body,
       )}
 
       {/* Mobile Nav Menu */}
       {/* Closed: inert so its links drop out of the Tab order. */}
-      <div id="mobile-menu" inert={!mobileOpen} className={`md:hidden absolute top-full left-0 w-full bg-royal-charcoal border-b border-royal-border-light shadow-xl overflow-hidden transition-all duration-500 ease-in-out ${
+      <div id="mobile-menu" inert={!mobileOpen} className={`lg:hidden absolute top-full left-0 w-full bg-royal-charcoal border-b border-royal-border-light shadow-xl overflow-hidden transition-all duration-500 ease-in-out ${
         mobileOpen ? 'max-h-[500px] opacity-100' : 'max-h-0 opacity-0'
       }`}>
         <div className="px-6 py-6 space-y-1">
