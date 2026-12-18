@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { ChevronDown, Phone, Star, Shield, Clock } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { BUSINESS } from '../data/business';
+import { BUSINESS, HOURS } from '../data/business';
 
 const faqs = [
   {
@@ -152,11 +152,11 @@ export function FaqAccordion() {
                   <div className="flex items-center gap-2">
                     <Clock className="w-3.5 h-3.5 text-royal-gold" />
                     <p className="text-royal-text-muted text-xs font-light uppercase tracking-wider">
-                      Mon – Fri: 7am – 5pm
+                      {HOURS.short}
                     </p>
                   </div>
                   <p className="text-royal-text-muted text-xs font-light uppercase tracking-wider pl-[22px]">
-                    Evening visits until 8pm
+                    {HOURS.evenings}
                   </p>
                   <p className="text-royal-text-muted text-xs font-light uppercase tracking-wider pl-[22px]">
                     {BUSINESS.street}, {BUSINESS.cityStateZip}

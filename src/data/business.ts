@@ -10,6 +10,8 @@ export const BUSINESS = {
   cityStateZip: 'Portland, OR 97218',
   ccb: '210239',
   mapsUrl: 'https://maps.google.com/?q=6712+NE+46th+Ave,+Portland,+OR+97218',
+  // The Google Business Profile on Maps (also "hasMap" in index.html's business schema).
+  googleProfileUrl: 'https://maps.google.com/?cid=4623476218975330929',
   instagram: 'https://www.instagram.com/royalbrandwoodworking/',
   instagramHandle: '@royalbrandwoodworking',
   siteUrl: 'https://www.royalbrandwoodworking.com',
@@ -17,6 +19,19 @@ export const BUSINESS = {
   // (an .mp4 under ~6 MB) and set its path here, e.g. '/video/hero.mp4'.
   // Leave it null to show the photo.
   heroVideo: null as string | null,
+};
+
+// Workshop hours, the same as the Google Business Profile and Bing Places (Mon–Sat 8–6).
+// Change them here, in index.html's openingHoursSpecification, and on the Google profile together.
+// Evening estimate visits are separate: the booking page offers 5:30 and 7:00 PM slots.
+export const HOURS = {
+  rows: [
+    { days: 'Mon – Sat', time: '8:00 AM – 6:00 PM' },
+    { days: 'Evening Visits', time: 'Until 8:00 PM' },
+    { days: 'Sunday', time: 'Closed', closed: true },
+  ],
+  short: 'Mon–Sat 8am–6pm',
+  evenings: 'Evening visits until 8pm',
 };
 
 // "How did you find us?" choices on the booking and door order forms (optional for the customer).

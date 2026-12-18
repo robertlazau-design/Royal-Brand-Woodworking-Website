@@ -25,13 +25,8 @@
       "permanent": true
     },
     {
-      "source": "/contact",
-      "destination": "/booking",
-      "permanent": true
-    },
-    {
       "source": "/contact-us",
-      "destination": "/booking",
+      "destination": "/contact",
       "permanent": true
     },
     {
