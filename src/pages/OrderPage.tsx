@@ -559,9 +559,7 @@ export function OrderPage() {
           {/* Header */}
           <div className="text-center mb-12">
             <div className="flex items-center justify-center gap-4 text-royal-gold mb-4">
-              <div className="w-12 h-[1px] bg-royal-gold" />
-              <span className="text-[10px] font-bold tracking-[0.2em] uppercase">Royal Brand Custom Doors</span>
-              <div className="w-12 h-[1px] bg-royal-gold" />
+              <span className="text-lg font-medium">Royal Brand Custom Doors</span>
             </div>
             <h1 className="font-serif text-3xl md:text-5xl text-white font-bold mb-5 tracking-wide uppercase">
               {ENABLED_DOOR_TYPES.length === 1 ? `Custom ${ENABLED_DOOR_TYPES[0].replace(/s$/, '')} Order` : 'Custom Door Order'}
@@ -615,7 +613,7 @@ export function OrderPage() {
                     <p className="text-[10px] text-royal-gold uppercase tracking-[0.15em] font-bold">Your Door</p>
                     <p className="text-white truncate">{[order.doorStyle && specs.doorStyle, order.doorStyle !== 'Slab' && order.panelStyle && `${specs.panelStyle} panel`].filter(Boolean).join(' · ') || 'Pick a style below'}</p>
                     <p className="text-royal-text-muted truncate">{[order.species && specs.species, order.finish && specs.finish].filter(Boolean).join(' · ') || 'Wood and color not chosen yet'}</p>
-                    <p className="text-[10px] text-royal-text-muted/60">Colors are approximate</p>
+                    <p className="text-xs text-royal-text-muted">Colors are approximate</p>
                   </div>
                 </div>
               )}
@@ -1205,7 +1203,7 @@ export function OrderPage() {
                   ].map(([label, value]) => (
                     <div key={label as string} className="flex justify-between gap-4">
                       <dt className="text-royal-text-muted">{label}</dt>
-                      <dd className={`text-right ${value ? 'text-white' : 'text-royal-text-muted/40 italic'}`}>{value || 'Not chosen'}</dd>
+                      <dd className={`text-right ${value ? 'text-white' : 'text-royal-text-muted italic'}`}>{value || 'Not chosen'}</dd>
                     </div>
                   ))}
                 </dl>
@@ -1214,7 +1212,7 @@ export function OrderPage() {
               {(step === 1 || step === 5) && <div className="bg-royal-charcoal border border-royal-border p-5 text-xs text-royal-text-muted leading-relaxed">
                 <p className="text-white font-bold mb-1.5">Not sure about something?</p>
                 Pick your best guess and add a note — Robert confirms every detail before building. Prefer to have him measure?{' '}
-                <Link to="/booking" className="text-royal-gold hover:underline">Book an on-site estimate</Link>.
+                <Link to="/booking" className="text-royal-gold underline underline-offset-4">Book an on-site estimate</Link>.
               </div>}
             </aside>
           </div>
