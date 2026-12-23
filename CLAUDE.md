@@ -43,7 +43,7 @@ Royal Brand Woodworking, Portland, OR. Live at https://www.royalbrandwoodworking
 - src/data/servicePages.ts + src/pages/ServiceDetailPage.tsx: the kitchen cabinets, bathroom vanities and custom cabinets pages.
 - src/data/reviews.ts: real Google reviews, copied word for word (home page and service pages).
 - public/photos/web/kitchen-hero-{800,1200,1920}.webp: the home hero as WebP (Hero.tsx). If the hero photo changes, make new WebP files too.
-- index.html: shared head, business schema (JSON-LD), fonts.
+- index.html: shared head, business schema (JSON-LD), font preloads.
 - public/<32 hex>.txt: IndexNow key (public by design).
 
 ## Lead events and Speed Insights
@@ -53,3 +53,14 @@ Royal Brand Woodworking, Portland, OR. Live at https://www.royalbrandwoodworking
 - Never put names, phone numbers, emails, addresses or message text in an event.
 - Speed Insights: `<SpeedInsights />` next to `<Analytics />` in src/App.tsx.
 
+## Look and feel (Dec 2026 lift)
+- The page black is #131313 because that is the exact black in the shop photos. Dark photos fade into the page with no edge.
+  Don't change `--color-royal-bg` without checking the photos on Home and ClosingCall.
+- Fonts live in public/fonts (Playfair at weight 560, Libre Franklin), cut down to the characters the site uses. Not Google Fonts.
+  A character outside basic Latin may fall back to another font: check it.
+- Buttons: `btn btn-gold` (one main action per section) and `btn btn-line`. Text links: `link-gold`. All in src/index.css.
+- Keep out: moving review strips, shimmer, glows, icon circles as decoration, thin gold lines beside labels, tiny spaced-out capitals.
+- src/components/DoorParts.tsx: one real door (public/photos/web/door-flat.webp) cut into five parts. It arrives apart, closes when it scrolls
+  into view, and opens on a tap. People who ask for less motion get it closed.
+- src/components/ClosingCall.tsx: the closing call-to-action on Home, Services and the three service pages.
+- src/components/ProjectShowcase.tsx: the "What Robert Builds" photo picker on Home; photos come from src/data/gallery.ts.
