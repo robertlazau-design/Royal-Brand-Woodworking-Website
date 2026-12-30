@@ -64,3 +64,23 @@ Royal Brand Woodworking, Portland, OR. Live at https://www.royalbrandwoodworking
   into view, and opens on a tap. People who ask for less motion get it closed.
 - src/components/ClosingCall.tsx: the closing call-to-action on Home, Services and the three service pages.
 - src/components/ProjectShowcase.tsx: the "What Robert Builds" photo picker on Home; photos come from src/data/gallery.ts.
+
+## The door designer (/order, Dec 30, 2026)
+Robert Lazau: "Build the designer". The customer's door is drawn big and changes with every choice. The door comes first and contact
+details are step 4, so people see what they're getting before we ask who they are. What gets sent to the shop is unchanged, field for field.
+- src/pages/OrderPage.tsx: the form. Steps go by name (`STEPS`: door, fit, sizes, info, review). `lookOf` turns the answers into a door;
+  anything not chosen yet is drawn as a plain white oak shaker door, on screen only. It never fills in an answer. `pictureNote` says so
+  when the picture can't show a choice (a typed-in color, "Other").
+- src/components/door/draw.ts draws the door on a canvas, in inches: the paint or wood first, then light over it. Any size, frame width,
+  paint, stain or wood works without a new picture. Paint on the door matches its swatch in src/data/finishColors.ts.
+- src/components/door/DoorStage.tsx: the wall, the shadow, the sizes, the close-up of a corner (it moves in by itself when an edge is picked)
+  and the small corners on the style buttons. If the pictures can't load, src/components/DoorPreview.tsx (the old drawing) shows instead.
+- src/components/door/Pickers.tsx: the picture buttons. The little edge drawings (`CUTS`) copy the shapes in scripts/door/light.py.
+- public/door: `light.webp` (how light falls on 4 panels and 6 edges), one sheet per wood, and `chips.webp` for the wood buttons.
+  Only the wood in use downloads.
+- scripts/door/light.py and woods.py make those pictures in Blender. Not part of the build. A new wood: add it to `WOODS`, run woods.py,
+  then add it to `WOOD_FILES` in draw.ts in the same order. A new edge or panel: `EDGES` or `stick()` in light.py, then `EDGES` or `PANELS`
+  in draw.ts, in the same order.
+- The woods are computer-made and the edge and panel shapes are our reading of the choices, not his real cutters.
+  Robert Burlacu should check both against his own samples.
+- Testing the form: the real Web3Forms key is in the code, so a test click on Send reaches the shop. Replace `fetch` and block the internet first.
