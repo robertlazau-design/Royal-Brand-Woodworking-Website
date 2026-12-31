@@ -25,7 +25,7 @@ export function GalleryPage() {
     <div className="w-full bg-royal-bg text-white">
       <section className="pt-14 pb-10 md:pt-24 md:pb-14 px-6 text-center border-b border-royal-border-light">
         <p className="text-royal-gold text-xs font-bold uppercase tracking-[0.2em] mb-3">Our Work</p>
-        <h1 className="font-serif text-4xl md:text-6xl font-bold uppercase tracking-widest mb-4">
+        <h1 className="font-serif text-4xl md:text-6xl font-bold uppercase mb-4">
           Project <span className="text-royal-gold">Gallery</span>
         </h1>
         <p className="text-gray-300 text-base max-w-xl mx-auto">
@@ -44,7 +44,7 @@ export function GalleryPage() {
                 <button key={f.id} role="tab" aria-selected={active} onClick={() => setFilter(f.id)}
                   className={`shrink-0 px-5 py-3 text-sm font-bold uppercase tracking-wider border transition-colors ${
                     active ? 'bg-royal-gold border-royal-gold text-royal-charcoal' : 'border-royal-border text-gray-300 hover:border-royal-gold hover:text-white'}`}>
-                  {f.label} <span className={active ? 'text-white/80' : 'text-royal-text-muted'}>({n})</span>
+                  {f.label} <span className={active ? 'text-royal-charcoal' : 'text-royal-text-muted'}>({n})</span>
                 </button>
               );
             })}
@@ -78,7 +78,7 @@ export function GalleryPage() {
                 return (
                   <div key={c.id} className="bg-royal-charcoal border border-royal-border p-5">
                     <h3 className="text-sm font-bold text-white uppercase tracking-wider mb-2">{c.title}</h3>
-                    <p className="text-sm text-royal-text-muted leading-relaxed">{c.text}</p>
+                    <p className="text-base text-gray-300 leading-relaxed">{c.text}</p>
                     <Link to={page ? page.to : '/services'}
                       className="inline-block mt-3 py-2 text-royal-gold text-xs font-bold uppercase tracking-[0.15em] hover:text-white transition-colors">
                       {page ? page.label : 'All services'} &rarr;
@@ -95,7 +95,7 @@ export function GalleryPage() {
               <Instagram className="w-4 h-4" /> More on Instagram<span className="hidden sm:inline"> {BUSINESS.instagramHandle}</span>
             </a>
             <div>
-              <Link to="/booking" className="inline-block px-8 py-4 bg-royal-gold text-royal-charcoal font-bold text-sm uppercase tracking-wider hover:bg-white hover:text-royal-charcoal transition-all">
+              <Link to="/booking" className="btn btn-gold">
                 Start Your Project
               </Link>
             </div>

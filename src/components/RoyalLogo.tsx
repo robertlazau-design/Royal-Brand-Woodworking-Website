@@ -7,8 +7,8 @@ interface RoyalLogoProps {
 }
 
 const sizeMap = {
-  sm: 'w-8 h-8',
-  md: 'w-10 h-10',
+  sm: 'w-11 h-11',
+  md: 'w-13 h-13',
   lg: 'w-14 h-14',
   xl: 'w-24 h-24',
 };
@@ -18,15 +18,15 @@ export function RoyalLogo({ className = "", iconOnly = false, size = 'md' }: Roy
     <div className={`flex items-center gap-3 ${className}`}>
       <img
         src="/logo-sm.png"
-        alt="Royal Brand Woodworking"
-        className={`${sizeMap[size]} object-contain rounded-sm`}
+        alt={iconOnly ? 'Royal Brand Woodworking' : ''}
+        className={`${sizeMap[size]} object-contain`}
       />
       {!iconOnly && (
         <div className="flex flex-col">
-          <span className="font-serif font-bold text-xl md:text-2xl tracking-tight leading-none text-white">
+          <span className="font-serif text-[1.4rem] md:text-[1.6rem] leading-none text-white">
             Royal Brand
           </span>
-          <span className="font-sans text-[8px] font-bold tracking-[0.2em] uppercase leading-normal mt-0.5 text-royal-text-muted">
+          <span className="font-sans text-sm leading-none mt-1.5 text-royal-gold">
             Woodworking
           </span>
         </div>

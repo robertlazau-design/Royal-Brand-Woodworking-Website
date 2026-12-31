@@ -1,139 +1,120 @@
-import React from 'react';
 import { Link } from 'react-router-dom';
 import { Hero } from '../components/Hero';
+import { ProjectShowcase } from '../components/ProjectShowcase';
+import { DoorParts } from '../components/DoorParts';
 import { Testimonials } from '../components/Testimonials';
 import { FaqAccordion } from '../components/FaqAccordion';
-import { CheckCircle2, ShieldCheck, DoorOpen } from 'lucide-react';
+import { ClosingCall } from '../components/ClosingCall';
 import { BUSINESS } from '../data/business';
-import { ProjectShowcase } from '../components/ProjectShowcase';
 import { srcSetFor } from '../lib/images';
 
+const FACTS = [
+  'You deal with Robert himself, start to finish',
+  'Built in his own Portland shop',
+  `Licensed, bonded and insured, CCB# ${BUSINESS.ccb}`,
+];
+
+const DOOR_STEPS = ['Pick your style, wood and color', 'Type in your sizes', 'Robert checks everything and calls you with a price'];
 
 const DOOR_PHOTOS = [
-  { src: '/photos/web/wide-belt-sander-exit.jpg', alt: 'Finished mitered door coming off the wide-belt sander', label: 'Finished door', span: 'col-span-2 aspect-[3/2]' },
-  { src: '/photos/web/door-components-still-life.jpg', alt: 'Door frame parts and panel laid out on the workbench', label: 'Cut to size', span: 'aspect-[4/5]' },
-  { src: '/photos/web/miter-grooves-detail.jpg', alt: 'Stacked oak frame parts with 45 degree miters', label: 'Ready to join', span: 'aspect-square' },
-  { src: '/photos/web/pneumatic-clamp-rack.jpg', alt: 'Door glued up in the clamp rack', label: 'Glued & clamped', span: 'aspect-square' },
-  { src: '/photos/web/orbital-sanding-action.jpg', alt: 'Robert sanding a door panel', label: 'Sanded by hand', span: 'aspect-square' },
+  { src: '/photos/web/door-components-still-life.jpg', alt: 'Door frame parts and panel laid out on the workbench', label: 'Cut to size' },
+  { src: '/photos/web/miter-grooves-detail.jpg', alt: 'Stacked oak frame parts with 45 degree miters', label: 'Ready to join' },
+  { src: '/photos/web/pneumatic-clamp-rack.jpg', alt: 'Door glued up in the clamp rack', label: 'Glued and clamped' },
+  { src: '/photos/web/orbital-sanding-action.jpg', alt: 'Robert sanding a door panel', label: 'Sanded by hand' },
 ];
 
 export function Home() {
   return (
     <div className="w-full">
       <Hero />
+      <ProjectShowcase />
 
-      {/* Heritage + what we build */}
-      <section className="py-14 md:py-24 bg-royal-bg border-b border-royal-border-light">
-        <div className="max-w-7xl mx-auto px-6 md:px-12 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
-          <div className="lg:col-span-5 space-y-6">
-            <div className="flex items-center gap-3 text-royal-gold">
-              <div className="w-8 h-[1px] bg-royal-gold" />
-              <span className="text-xs font-bold uppercase tracking-[0.25em]">About Robert</span>
-            </div>
-            <h2 className="font-serif text-3xl md:text-5xl font-bold text-white uppercase tracking-tight">
-              Three Generations <br />
-              <span className="text-royal-gold">of Woodworkers.</span>
+      {/* Three generations: the shop photo's black is the page's black, so his hands come out of the dark. */}
+      <section className="relative overflow-hidden">
+        <picture>
+          <source type="image/webp" srcSet="/photos/web/fine-joint-chisel-1000.webp 1000w, /photos/web/fine-joint-chisel-1920.webp 1920w" sizes="(max-width: 1023px) 100vw, 74vw" />
+          <img
+            src="/photos/web/fine-joint-chisel.jpg"
+            srcSet={srcSetFor('/photos/web/fine-joint-chisel.jpg')}
+            sizes="(max-width: 1023px) 100vw, 74vw"
+            alt="Robert tapping a door joint together by hand in the shop"
+            loading="lazy"
+            className="w-full aspect-[5/4] object-cover object-[42%_50%] lg:aspect-auto lg:absolute lg:inset-y-0 lg:right-0 lg:w-[74%] lg:h-full lg:object-[12%_50%]"
+          />
+        </picture>
+        <div className="absolute inset-x-0 top-0 h-28 lg:h-40 bg-[linear-gradient(#131313,rgb(19_19_19/0))]" />
+        <div className="hidden lg:block absolute inset-y-0 left-[26%] w-[30%] bg-[linear-gradient(to_right,#131313,rgb(19_19_19/0))]" />
+        <div className="hidden lg:block absolute inset-x-0 bottom-0 h-44 bg-[linear-gradient(to_top,#131313,rgb(19_19_19/0))]" />
+
+        <div className="relative max-w-[1440px] mx-auto px-6 md:px-12 pt-10 pb-20 lg:py-0 lg:min-h-[860px] flex flex-col justify-center">
+          <div className="max-w-xl">
+            <h2 className="font-serif text-[2.3rem] sm:text-[2.6rem] md:text-6xl xl:text-[4rem] uppercase leading-[0.98]">
+              Three Generations <span className="text-royal-gold block whitespace-nowrap">of Woodworkers</span>
             </h2>
-            <p className="text-royal-text-muted font-light leading-relaxed text-sm md:text-base">
+            <p className="mt-7 text-lg md:text-xl text-gray-200 leading-relaxed">
               Robert's grandfather built cabinets in Romania. Robert grew up helping his dad in the shop, and he's been doing
               this work for over 15 years. Today he builds for homes and businesses all over Portland.
             </p>
-            <div className="space-y-3 pt-1">
-              {[
-                'You deal with Robert himself, start to finish',
-                'Built in his own Portland shop',
-                `Licensed, bonded and insured · CCB# ${BUSINESS.ccb}`,
-              ].map(item => (
-                <div key={item} className="flex items-start gap-3 text-xs md:text-sm text-gray-200">
-                  <CheckCircle2 className="w-4 h-4 text-royal-gold shrink-0 mt-0.5" />
-                  <span>{item}</span>
-                </div>
-              ))}
-            </div>
-            <div className="pt-4 flex flex-wrap items-center gap-4">
-              <Link to="/booking" className="px-6 py-3 bg-royal-gold text-royal-charcoal font-bold text-xs uppercase tracking-wider hover:bg-white hover:text-royal-charcoal transition-all shadow-[0_0_20px_rgba(201,164,122,0.2)]">
-                Book an Estimate
-              </Link>
-              <Link to="/about" className="px-6 py-3 border border-royal-border text-white font-bold text-xs uppercase tracking-wider hover:border-royal-gold hover:text-royal-gold transition-all">
-                Meet Robert
-              </Link>
-            </div>
-          </div>
-
-          <div className="lg:col-span-7">
-            <ProjectShowcase />
+            <ul className="mt-9 max-w-md">
+              {FACTS.map(fact => <li key={fact} className="border-t border-royal-border last:border-b py-3.5 text-gray-200">{fact}</li>)}
+            </ul>
+            <div className="mt-9"><Link to="/about" className="btn btn-line">Meet Robert</Link></div>
           </div>
         </div>
       </section>
 
       {/* Estimate fee credit */}
-      <section className="py-10 md:py-12 bg-royal-charcoal border-b border-royal-border-light">
-        <div className="max-w-5xl mx-auto px-6 md:px-12 flex flex-col md:flex-row md:items-center gap-6 md:gap-10">
-          <div className="flex-1">
-            <p className="text-royal-gold text-xs font-bold uppercase tracking-[0.2em] mb-2">Your time is valuable</p>
-            <h2 className="font-serif text-2xl md:text-3xl font-bold text-white uppercase tracking-wide mb-3">
-              Your Estimate Pays for Itself
-            </h2>
-            <p className="text-gray-200 text-base leading-relaxed">
-              Robert's on-site estimate is $150. If you go ahead with the project, <strong className="text-white">that $150 is credited toward it.</strong>
+      <section className="py-20 md:py-28">
+        <div className="max-w-[1440px] mx-auto px-6 md:px-12">
+          <div className="border-y border-royal-gold/55 py-12 md:py-16 grid gap-8 lg:grid-cols-12 lg:gap-16 lg:items-center">
+            <h2 className="lg:col-span-5 font-serif text-4xl md:text-5xl uppercase leading-[1.02]">Your Estimate <span className="text-royal-gold">Pays for Itself</span></h2>
+            <p className="lg:col-span-4 text-lg md:text-xl text-gray-200 leading-relaxed">
+              Robert's on-site estimate is $150. If you go ahead with the project, <strong className="text-white font-semibold">that $150 is credited toward it.</strong>
             </p>
+            <div className="lg:col-span-3 lg:text-right"><Link to="/booking" className="btn btn-gold w-full sm:w-auto">Book an Estimate</Link></div>
           </div>
-          <Link to="/booking" className="shrink-0 text-center px-8 py-4 bg-royal-gold text-royal-charcoal font-bold text-sm uppercase tracking-wider hover:bg-white hover:text-royal-charcoal transition-all">
-            Book an Estimate
-          </Link>
         </div>
       </section>
 
-      {/* Custom doors — made-to-order line */}
-      <section className="py-14 md:py-20 bg-royal-charcoal border-b border-royal-border-light relative overflow-hidden">
-        <div className="max-w-7xl mx-auto px-6 md:px-12 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-          <div className="lg:col-span-5 space-y-6">
-            <div className="flex items-center gap-3 text-royal-gold">
-              <div className="w-8 h-[1px] bg-royal-gold" />
-              <span className="text-xs font-bold uppercase tracking-[0.25em] flex items-center gap-1.5">
-                <DoorOpen className="w-3.5 h-3.5" /> Made to Order
-              </span>
-            </div>
-            <h2 className="font-serif text-3xl md:text-5xl font-bold text-white uppercase tracking-tight">
-              Need New Cabinet Doors? <br />
-              <span className="text-royal-gold">Order Them Online.</span>
+      {/* Custom doors: made-to-order line */}
+      <section className="pb-20 md:pb-28 overflow-hidden">
+        <div className="max-w-[1440px] mx-auto px-6 md:px-12 grid lg:grid-cols-2 gap-x-16 items-center">
+          <div>
+            <h2 className="font-serif text-[2.6rem] md:text-6xl xl:text-7xl uppercase leading-[0.98]">
+              Need New Cabinet Doors? <span className="text-royal-gold">Order Them Online.</span>
             </h2>
-            <p className="text-royal-text-muted font-light leading-relaxed text-sm md:text-base">
-              Custom cabinet doors, built to order — no remodel needed.
-              Tell us the sizes and the look you want, and Robert will check everything and call you with a price before anything is made.
+            <p className="mt-7 text-lg md:text-xl text-gray-200 leading-relaxed max-w-xl">
+              Custom cabinet doors, built to order, no remodel needed. Tell us the sizes and the look you want, and Robert
+              will check everything and call you with a price before anything is made.
             </p>
-            <div className="space-y-3 pt-1">
-              {['Pick your style, wood and color', 'Type in your sizes', 'Robert checks everything and calls you with a price'].map(item => (
-                <div key={item} className="flex items-start gap-3 text-xs md:text-sm text-gray-200">
-                  <ShieldCheck className="w-4 h-4 text-royal-gold shrink-0 mt-0.5" />
-                  <span>{item}</span>
-                </div>
+            <ol className="mt-9 max-w-xl">
+              {DOOR_STEPS.map((step, i) => (
+                <li key={step} className="border-t border-royal-border last:border-b py-3.5 flex gap-5 text-gray-200">
+                  <span className="font-serif text-xl leading-snug text-royal-gold w-4 shrink-0">{i + 1}</span>{step}
+                </li>
               ))}
-            </div>
-            <div className="pt-4 flex flex-wrap items-center gap-4">
-              <Link to="/order" className="px-6 py-3 bg-royal-gold text-royal-charcoal font-bold text-xs uppercase tracking-wider hover:bg-white hover:text-royal-charcoal transition-all">
-                Order Custom Doors
-              </Link>
-              <Link to="/services" className="px-6 py-3 border border-royal-border text-white font-bold text-xs uppercase tracking-wider hover:border-royal-gold hover:text-royal-gold transition-all">
-                See How They're Made
-              </Link>
+            </ol>
+            <div className="mt-9 flex flex-col sm:flex-row gap-3">
+              <Link to="/order" className="btn btn-gold">Order Custom Doors</Link>
+              <Link to="/services" className="btn btn-line">See How They're Made</Link>
             </div>
           </div>
-
-          <div className="lg:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-3 md:gap-4">
-            {DOOR_PHOTOS.map((photo, i) => (
-              <div key={photo.src} className={`relative ${photo.span} ${i >= 3 ? 'hidden sm:block' : ''} bg-royal-bg border border-royal-border overflow-hidden group`}>
-                <img src={photo.src} srcSet={srcSetFor(photo.src)} sizes="(max-width: 1023px) 50vw, 25vw" alt={photo.alt} loading="lazy" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
-                <div className="absolute inset-0 bg-gradient-to-t from-royal-bg/80 via-transparent to-transparent pointer-events-none" />
-                <span className="absolute bottom-2 left-2 text-xs font-bold text-white bg-royal-bg/70 px-2 py-0.5">{photo.label}</span>
-              </div>
-            ))}
-          </div>
+          <DoorParts />
         </div>
+
+        <ul tabIndex={0} aria-label="How a cabinet door is made" className="mt-14 md:mt-20 flex gap-2 overflow-x-auto snap-x snap-mandatory scroll-px-6 px-6 md:px-0 md:overflow-visible">
+          {DOOR_PHOTOS.map((photo, i) => (
+            <li key={photo.src} className={`relative shrink-0 snap-start w-[76vw] md:w-auto md:shrink h-[300px] md:h-[clamp(260px,27vw,420px)] ${i % 3 === 0 ? 'md:flex-[1.35]' : 'md:flex-1'}`}>
+              <img src={photo.src} srcSet={srcSetFor(photo.src)} sizes="(max-width: 767px) 76vw, 32vw" alt={photo.alt} loading="lazy" className="w-full h-full object-cover" />
+              <p className="absolute inset-x-0 bottom-0 px-5 pt-14 pb-4 text-lg text-white bg-[linear-gradient(to_top,rgb(19_19_19/0.88),rgb(19_19_19/0))]">{photo.label}</p>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <Testimonials />
       <FaqAccordion />
+      <ClosingCall />
     </div>
   );
 }

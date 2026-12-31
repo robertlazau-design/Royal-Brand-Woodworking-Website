@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { RoyalLogo } from './RoyalLogo';
 import { BUSINESS, HOURS } from '../data/business';
 import { useDialog } from '../lib/useDialog';
-import { Mail, Phone, MapPin, Clock, Star, ChevronRight, X, Instagram } from 'lucide-react';
+import { X } from 'lucide-react';
 
 const FOOTER_LINKS = [
   { label: 'Home', to: '/' },
@@ -30,198 +30,45 @@ export function Footer() {
 
   return (
     <>
-      <footer id="heritage" className="print:hidden bg-royal-charcoal text-white relative">
-      {/* Decorative gold top line */}
-      <div className="w-full h-[1px] bg-gradient-to-r from-transparent via-royal-gold/60 to-transparent" />
-
-      <div className="pt-10 pb-8 md:pt-20 md:pb-12">
-        <div className="max-w-7xl mx-auto px-6">
-          {/* ── Phones: short footer ── */}
-          <div className="md:hidden space-y-7 mb-8">
-            <div className="flex items-center gap-3">
-              <Link to="/" aria-label="Royal Brand Woodworking home"><RoyalLogo size="sm" /></Link>
-            </div>
-            <p className="text-royal-text-muted text-sm leading-relaxed -mt-3">
-              Third-generation woodworker building kitchens, bathrooms and furniture in Portland.
-            </p>
-
-            <div className="grid grid-cols-3 gap-2">
-              {[
-                { href: BUSINESS.phoneHref, icon: <Phone className="w-5 h-5" />, label: 'Call' },
-                { href: `mailto:${BUSINESS.email}`, icon: <Mail className="w-5 h-5" />, label: 'Email' },
-                { href: BUSINESS.mapsUrl, icon: <MapPin className="w-5 h-5" />, label: 'Directions', external: true },
-              ].map(a => (
-                <a key={a.label} href={a.href} {...(a.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-                  className="flex flex-col items-center justify-center gap-1.5 py-3.5 border border-royal-border bg-royal-bg/50 text-white text-xs font-bold uppercase tracking-wider active:border-royal-gold">
-                  <span className="text-royal-gold">{a.icon}</span>{a.label}
-                </a>
-              ))}
+      <footer id="heritage" className="print:hidden bg-royal-bg text-white">
+        <div className="max-w-[1440px] mx-auto px-6 md:px-12">
+          <div className="border-t border-royal-border pt-12 pb-10 md:pt-16 grid gap-x-12 gap-y-10 md:grid-cols-2 lg:grid-cols-12">
+            <div className="lg:col-span-4">
+              <Link to="/" className="inline-block"><RoyalLogo /></Link>
+              <p className="mt-6 text-gray-300 leading-relaxed max-w-sm">
+                Third-generation woodworker Robert Burlacu builds kitchens, bathrooms, built-ins and handmade furniture for Portland homes and businesses, plus custom doors made to order.
+              </p>
+              <p className="mt-5 text-gray-300">Licensed, bonded and insured<br />CCB# {BUSINESS.ccb}</p>
             </div>
 
-            <p className="flex items-start gap-2 text-sm text-gray-300">
-              <Clock className="w-4 h-4 text-royal-gold shrink-0 mt-0.5" />
-              <span>{HOURS.short} · {HOURS.evenings}<br /><span className="text-royal-text-muted">{BUSINESS.street}, {BUSINESS.cityStateZip}</span></span>
-            </p>
-
-            <ul className="grid grid-cols-2 gap-x-4 text-sm border-t border-royal-border pt-4">
+            <ul className="lg:col-span-4 grid grid-cols-2 gap-x-6 content-start">
               {FOOTER_LINKS.map(link => (
-                <li key={link.to}>
-                  <Link to={link.to} className="block py-2.5 text-royal-text-muted active:text-royal-gold">{link.label}</Link>
-                </li>
+                <li key={link.to}><Link to={link.to} className="inline-block py-2 text-gray-300 hover:text-royal-gold transition-colors">{link.label}</Link></li>
               ))}
             </ul>
 
-            <div className="flex items-center justify-between gap-4 text-xs text-royal-text-muted border-t border-royal-border pt-4">
-              <span>Licensed · Bonded · Insured<br />CCB# {BUSINESS.ccb}</span>
-              <a href={BUSINESS.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram"
-                className="flex items-center gap-1.5 text-royal-gold py-2">
-                <Instagram className="w-4 h-4" /> Instagram
-              </a>
-            </div>
-          </div>
-
-          {/* ── Tablets & desktop: full footer ── */}
-          <div className="hidden md:grid md:grid-cols-2 lg:grid-cols-12 gap-12 lg:gap-8 mb-16">
-            
-            {/* Brand Column */}
-            <div className="lg:col-span-4 space-y-6">
-              <Link to="/">
-                <RoyalLogo />
-              </Link>
-              
-              <p className="text-royal-text-muted text-sm font-light leading-relaxed max-w-sm">
-                Third-generation woodworker Robert Burlacu builds kitchens, bathrooms, built-ins and handmade furniture for Portland homes and businesses — plus custom doors made to order.
-              </p>
-
-              {/* Google Reviews badge */}
-              <div className="flex items-center gap-3 pt-2">
-                <div className="flex gap-0.5">
-                  {[...Array(5)].map((_, i) => (
-                    <Star key={i} className="w-3.5 h-3.5 fill-royal-gold text-royal-gold" />
-                  ))}
-                </div>
-                <span className="text-royal-text-muted text-xs font-light">5.0 · Google Reviews</span>
-              </div>
-
-              {/* Est. badge */}
-              <div className="flex items-center gap-3 pt-1">
-                <div className="w-8 h-[1px] bg-royal-gold/40" />
-                <span className="text-royal-gold text-xs font-bold uppercase tracking-[0.2em]">Licensed · Bonded · Insured · CCB# {BUSINESS.ccb}</span>
-              </div>
-            </div>
-            
-            {/* Quick Links */}
-            <div className="lg:col-span-2 space-y-6">
-              <h4 className="font-bold text-white tracking-wider uppercase text-xs flex items-center gap-2">
-                <div className="w-4 h-[1px] bg-royal-gold" />
-                Navigate
-              </h4>
-              <ul className="space-y-3.5 text-sm">
-                {FOOTER_LINKS.map((link) => (
-                  <li key={link.to}>
-                    <Link to={link.to} className="text-royal-text-muted font-light hover:text-royal-gold transition-colors group flex items-center gap-2">
-                      <ChevronRight className="w-3 h-3 text-royal-gold/0 group-hover:text-royal-gold transition-all -ml-4 group-hover:ml-0 opacity-0 group-hover:opacity-100" />
-                      {link.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            
-            {/* Contact Details */}
-            <div className="lg:col-span-3 space-y-6">
-              <h4 className="font-bold text-white tracking-wider uppercase text-xs flex items-center gap-2">
-                <div className="w-4 h-[1px] bg-royal-gold" />
-                Get in Touch
-              </h4>
-              <ul className="space-y-4 text-sm">
-                <li className="flex items-start gap-3">
-                  <div className="w-8 h-8 rounded-full bg-royal-bg/60 flex items-center justify-center shrink-0 border border-royal-border">
-                    <Phone className="w-3.5 h-3.5 text-royal-gold" />
-                  </div>
-                  <div>
-                    <p className="text-white text-xs font-bold uppercase tracking-wider mb-0.5">Phone</p>
-                    <a href={BUSINESS.phoneHref} className="text-royal-text-muted font-light hover:text-royal-gold transition-colors">{BUSINESS.phoneDisplay}</a>
-                  </div>
-                </li>
-                <li className="flex items-start gap-3">
-                  <div className="w-8 h-8 rounded-full bg-royal-bg/60 flex items-center justify-center shrink-0 border border-royal-border">
-                    <Mail className="w-3.5 h-3.5 text-royal-gold" />
-                  </div>
-                  <div>
-                    <p className="text-white text-xs font-bold uppercase tracking-wider mb-0.5">Email</p>
-                    <a href={`mailto:${BUSINESS.email}`} className="text-royal-text-muted font-light hover:text-royal-gold transition-colors break-all">{BUSINESS.email}</a>
-                  </div>
-                </li>
-                <li className="flex items-start gap-3">
-                  <div className="w-8 h-8 rounded-full bg-royal-bg/60 flex items-center justify-center shrink-0 border border-royal-border">
-                    <MapPin className="w-3.5 h-3.5 text-royal-gold" />
-                  </div>
-                  <div>
-                    <p className="text-white text-xs font-bold uppercase tracking-wider mb-0.5">Workshop</p>
-                    <a href={BUSINESS.mapsUrl} target="_blank" rel="noopener noreferrer" className="block text-royal-text-muted font-light hover:text-royal-gold transition-colors">{BUSINESS.street}<br />{BUSINESS.cityStateZip}</a>
-                    <a href={BUSINESS.instagram} target="_blank" rel="noopener noreferrer" className="text-royal-gold/80 text-xs hover:text-royal-gold transition-colors">{BUSINESS.instagramHandle}</a>
-                  </div>
-                </li>
-              </ul>
-            </div>
-
-            {/* Hours & CTA */}
-            <div className="lg:col-span-3 space-y-6">
-              <h4 className="font-bold text-white tracking-wider uppercase text-xs flex items-center gap-2">
-                <div className="w-4 h-[1px] bg-royal-gold" />
-                Workshop Hours
-              </h4>
-              <ul className="space-y-2.5 text-sm">
+            <div className="lg:col-span-4 lg:pl-8 text-gray-300">
+              <p><a href={BUSINESS.phoneHref} className="inline-block py-1.5 font-serif text-3xl text-white hover:text-royal-gold transition-colors">{BUSINESS.phoneDisplay}</a></p>
+              <p><a href={`mailto:${BUSINESS.email}`} className="link-gold inline-block py-1.5 break-all">{BUSINESS.email}</a></p>
+              <p><a href={BUSINESS.instagram} target="_blank" rel="noopener noreferrer" className="link-gold inline-block py-1.5">{BUSINESS.instagramHandle}</a></p>
+              <p className="mt-3"><a href={BUSINESS.mapsUrl} target="_blank" rel="noopener noreferrer" className="inline-block py-1.5 hover:text-royal-gold transition-colors">{BUSINESS.street}<br />{BUSINESS.cityStateZip}</a></p>
+              <dl className="mt-3 max-w-xs">
                 {HOURS.rows.map(row => (
-                  <li key={row.days} className="flex items-center gap-3">
-                    <Clock className={`w-3.5 h-3.5 shrink-0 ${row.closed ? 'text-royal-text-muted/70' : 'text-royal-gold'}`} />
-                    <div className="flex justify-between w-full">
-                      <span className="text-royal-text-muted font-light">{row.days}</span>
-                      <span className={`font-light ${row.closed ? 'text-royal-text-muted' : 'text-white'}`}>{row.time}</span>
-                    </div>
-                  </li>
+                  <div key={row.days} className="flex justify-between gap-6 py-1"><dt>{row.days}</dt><dd className="text-white">{row.time}</dd></div>
                 ))}
-              </ul>
-
-              {/* CTA Buttons */}
-              <div className="pt-2 space-y-3">
-                <Link
-                  to="/booking"
-                  className="block w-full text-center px-6 py-3 bg-royal-gold text-royal-charcoal font-bold text-xs uppercase tracking-wider hover:bg-white hover:text-royal-charcoal transition-all"
-                >
-                  Book an Estimate
-                </Link>
-                <Link
-                  to="/order"
-                  className="block w-full text-center px-6 py-3 bg-transparent text-royal-gold font-bold text-xs uppercase tracking-wider border border-royal-gold/40 hover:border-royal-gold hover:bg-royal-gold/5 transition-all"
-                >
-                  Order Custom Doors
-                </Link>
-              </div>
+              </dl>
             </div>
           </div>
-          
-          {/* Divider with logo */}
-          <div className="hidden md:flex items-center gap-6 mb-8">
-            <div className="flex-1 h-[1px] bg-gradient-to-r from-transparent to-royal-border" />
-            <img src="/logo-sm.png" alt="Royal Brand" className="w-8 h-8 object-contain opacity-30" />
-            <div className="flex-1 h-[1px] bg-gradient-to-l from-transparent to-royal-border" />
-          </div>
 
-          {/* Copyright strip */}
-          <div className="flex flex-col md:flex-row items-center justify-between gap-4">
-            <p className="text-royal-text-muted text-xs font-light tracking-wide text-center md:text-left">
-              &copy; {new Date().getFullYear()} Royal Brand Woodworking. All rights reserved.<span className="hidden md:inline"> Handcrafted with pride in Portland, OR.</span>
-            </p>
-            <div className="flex gap-8">
-              <button onClick={() => setLegalModal('privacy')} className="py-2 md:py-0 text-royal-text-muted font-light hover:text-royal-gold text-xs transition-colors tracking-wide uppercase">Privacy Policy</button>
-              <button onClick={() => setLegalModal('terms')} className="py-2 md:py-0 text-royal-text-muted font-light hover:text-royal-gold text-xs transition-colors tracking-wide uppercase">Terms of Service</button>
+          <div className="border-t border-royal-border-light py-6 flex flex-col md:flex-row md:items-center justify-between gap-x-6 gap-y-2 text-royal-text-muted text-[0.9375rem]">
+            <p>&copy; {new Date().getFullYear()} Royal Brand Woodworking. All rights reserved.</p>
+            <div className="flex gap-7">
+              <button onClick={() => setLegalModal('privacy')} className="py-2.5 hover:text-royal-gold transition-colors">Privacy Policy</button>
+              <button onClick={() => setLegalModal('terms')} className="py-2.5 hover:text-royal-gold transition-colors">Terms of Service</button>
             </div>
           </div>
         </div>
-      </div>
-    </footer>
+      </footer>
 
       {legalModal && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">

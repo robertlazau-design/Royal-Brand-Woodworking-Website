@@ -21,18 +21,15 @@ export function AboutPage() {
 
         <div className="max-w-7xl mx-auto text-center relative z-10">
           <div className="flex items-center justify-center gap-4 text-royal-gold mb-4">
-            <div className="w-12 h-[1px] bg-royal-gold" />
-            <span className="text-xs font-bold tracking-[0.2em] uppercase">
-              <Users className="w-4 h-4 inline-block mr-2 -mt-0.5" />
+            <span className="text-lg font-medium">
               Meet the Owner
             </span>
-            <div className="w-12 h-[1px] bg-royal-gold" />
           </div>
-          <h1 className="font-serif text-4xl md:text-6xl lg:text-7xl text-white font-bold tracking-widest uppercase mb-6">
+          <h1 className="font-serif text-4xl md:text-6xl lg:text-7xl text-white font-bold uppercase mb-6">
             Meet <span className="text-royal-gold">Robert</span>
           </h1>
-          <p className="text-royal-text-muted text-sm md:text-base font-light max-w-2xl mx-auto leading-relaxed">
-            A third-generation woodworker. His grandfather built cabinets in Romania — now Robert builds them in Portland.
+          <p className="text-royal-text-muted text-lg max-w-2xl mx-auto leading-relaxed">
+            A third-generation woodworker. His grandfather built cabinets in Romania. Now Robert builds them in Portland.
           </p>
         </div>
       </section>
@@ -64,8 +61,7 @@ export function AboutPage() {
             {/* Bio */}
             <div className="space-y-6 lg:sticky lg:top-24">
               <div className="flex items-center gap-3 mb-2">
-                <div className="w-8 h-[1px] bg-royal-gold" />
-                <span className="text-royal-gold text-xs font-bold uppercase tracking-[0.2em]">Owner</span>
+                <span className="text-royal-gold text-lg font-medium">Owner</span>
               </div>
               <h2 className="font-serif text-4xl md:text-5xl font-bold text-white uppercase tracking-wider">
                 Robert Burlacu
@@ -78,20 +74,20 @@ export function AboutPage() {
                 </p>
               </div>
 
-              <p className="text-royal-text-muted font-light leading-relaxed text-sm md:text-base">
-                Robert has been a carpenter for over 15 years. He got started as a kid, helping his dad in the shop — and his grandfather ran a cabinet business back in Romania.
+              <p className="text-royal-text-muted leading-relaxed text-lg">
+                Robert has been a carpenter for over 15 years. He got started as a kid, helping his dad in the shop, and his grandfather ran a cabinet business back in Romania.
               </p>
-              <p className="text-royal-text-muted font-light leading-relaxed text-sm md:text-base">
+              <p className="text-royal-text-muted leading-relaxed text-lg">
                 He's known for paying attention to the little things and finishing on time. His favorite part of the job is taking something old and worn out and making it beautiful again.
               </p>
-              <p className="text-royal-text-muted/70 text-sm font-light italic pt-4 border-t border-royal-border">
+              <p className="text-royal-text-muted/70 text-sm italic pt-4 border-t border-royal-border">
                 Outside the shop, Robert enjoys traveling with his family, exploring the outdoors, and cheering on the Trail Blazers.
               </p>
               
               <div className="pt-6">
                 <Link
                   to="/booking"
-                  className="inline-flex items-center justify-center gap-2 px-8 py-3.5 bg-royal-gold text-royal-charcoal font-bold text-xs tracking-[0.15em] uppercase hover:bg-white hover:text-royal-charcoal transition-all shadow-[0_0_20px_rgba(201,164,122,0.15)]"
+                  className="btn btn-gold"
                 >
                   Book an Estimate
                 </Link>
@@ -156,9 +152,7 @@ export function AboutPage() {
         <div className="max-w-5xl mx-auto">
           <div className="text-center mb-16">
             <div className="flex items-center justify-center gap-4 text-royal-gold mb-4">
-              <div className="w-12 h-[1px] bg-royal-gold" />
-              <span className="text-xs font-bold tracking-[0.2em] uppercase">The Family</span>
-              <div className="w-12 h-[1px] bg-royal-gold" />
+              <span className="text-lg font-medium">The Family</span>
             </div>
             <h2 className="font-serif text-3xl md:text-4xl text-white font-bold uppercase tracking-wider">
               Three Generations
@@ -178,7 +172,7 @@ export function AboutPage() {
                 gen: "2nd Generation",
                 name: "Father",
                 location: "The family shop",
-                desc: "Kept the craft going in his own shop — where Robert first learned the trade as a kid, working alongside him.",
+                desc: "Kept the craft going in his own shop, where Robert first learned the trade as a kid, working alongside him.",
                 icon: <ChevronRight className="w-5 h-5" />,
               },
               {
@@ -202,9 +196,9 @@ export function AboutPage() {
                   <h3 className="font-serif text-xl font-bold text-white uppercase tracking-wider mb-1">{gen.name}</h3>
                   <div className="flex items-center gap-1.5 mb-4">
                     <MapPin className="w-3 h-3 text-royal-text-muted/50" />
-                    <span className="text-royal-text-muted/70 text-xs font-light">{gen.location}</span>
+                    <span className="text-royal-text-muted/70 text-xs">{gen.location}</span>
                   </div>
-                  <p className="text-royal-text-muted text-sm font-light leading-relaxed">{gen.desc}</p>
+                  <p className="text-royal-text-muted text-sm leading-relaxed">{gen.desc}</p>
                 </div>
               </div>
             ))}
@@ -221,20 +215,19 @@ export function AboutPage() {
             
             <div className="lg:col-span-7 space-y-6">
               <div className="flex items-center gap-3 text-royal-gold">
-                <div className="w-8 h-[1px] bg-royal-gold" />
-                <span className="text-xs font-bold uppercase tracking-[0.2em]">Our Promise</span>
+                <span className="text-lg font-medium">Our Promise</span>
               </div>
               <h2 className="font-serif text-3xl md:text-4xl text-white font-bold uppercase tracking-wider">
                 You Work <br />
                 <span className="text-royal-gold">With Robert.</span>
               </h2>
-              <p className="text-royal-text-muted font-light leading-relaxed text-sm md:text-base">
-                No middlemen and no hand-offs. When you hire Royal Brand Woodworking, you work with Robert himself — from the first visit to the day it's done.
+              <p className="text-royal-text-muted leading-relaxed text-lg">
+                No middlemen and no hand-offs. When you hire Royal Brand Woodworking, you work with Robert himself, from the first visit to the day it's done.
               </p>
               <div className="pt-2">
                 <Link
                   to="/booking"
-                  className="inline-flex items-center justify-center gap-2 px-8 py-3.5 bg-royal-gold text-royal-charcoal font-bold text-xs tracking-[0.15em] uppercase hover:bg-white hover:text-royal-charcoal transition-all shadow-[0_0_20px_rgba(201,164,122,0.15)]"
+                  className="btn btn-gold"
                 >
                   Book an Estimate
                 </Link>

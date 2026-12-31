@@ -450,9 +450,7 @@ export function BookingPage() {
         <div className="text-center mb-16">
           <img src="/logo-sm.png" alt="Royal Brand Woodworking" className="w-16 h-16 object-contain mx-auto mb-6" />
           <div className="flex items-center justify-center gap-4 text-royal-gold mb-4">
-            <div className="w-12 h-[1px] bg-royal-gold" />
-            <span className="text-xs font-bold tracking-[0.2em] uppercase">Book an Estimate</span>
-            <div className="w-12 h-[1px] bg-royal-gold" />
+            <span className="text-lg font-medium">Book an Estimate</span>
           </div>
           <h1 className="font-serif text-3xl md:text-5xl text-white font-bold mb-6 tracking-wide uppercase">
             Have Robert Come Take a Look
@@ -537,7 +535,7 @@ export function BookingPage() {
             <div className="grid grid-cols-7 gap-1 mb-2">
               {DAY_HEADERS.map((dh) => (
                 <div key={dh} className={`text-center text-xs uppercase tracking-wider font-bold py-2 ${
-                  dh === 'Sun' || dh === 'Sat' ? 'text-royal-text-muted/40' : 'text-royal-text-muted'
+                  dh === 'Sun' || dh === 'Sat' ? 'text-royal-text-muted/70' : 'text-royal-text-muted'
                 }`}>
                   {dh}
                 </div>
@@ -647,7 +645,7 @@ export function BookingPage() {
                 </div>
                 <div className="flex justify-between items-center text-sm font-light">
                   <span className="text-royal-text-muted">Date</span>
-                  <span className={`${selectedFullDate ? 'text-white' : 'text-royal-text-muted/50 italic'}`}>
+                  <span className={`${selectedFullDate ? 'text-white' : 'text-royal-text-muted italic'}`}>
                     {selectedFullDate
                       ? selectedFullDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
                       : 'Not selected'}
@@ -655,7 +653,7 @@ export function BookingPage() {
                 </div>
                 <div className="flex justify-between items-center text-sm font-light">
                   <span className="text-royal-text-muted">Time</span>
-                  <span className={`${selectedTime ? 'text-white' : 'text-royal-text-muted/50 italic'}`}>
+                  <span className={`${selectedTime ? 'text-white' : 'text-royal-text-muted italic'}`}>
                     {selectedTime || 'Not selected'}
                   </span>
                 </div>

@@ -43,7 +43,7 @@ Royal Brand Woodworking, Portland, OR. Live at https://www.royalbrandwoodworking
 - src/data/servicePages.ts + src/pages/ServiceDetailPage.tsx: the kitchen cabinets, bathroom vanities and custom cabinets pages.
 - src/data/reviews.ts: real Google reviews, copied word for word (home page and service pages).
 - public/photos/web/kitchen-hero-{800,1200,1920}.webp: the home hero as WebP (Hero.tsx). If the hero photo changes, make new WebP files too.
-- index.html: shared head, business schema (JSON-LD), fonts.
+- index.html: shared head, business schema (JSON-LD), font preloads.
 - public/<32 hex>.txt: IndexNow key (public by design).
 
 ## Lead events and Speed Insights
@@ -53,3 +53,34 @@ Royal Brand Woodworking, Portland, OR. Live at https://www.royalbrandwoodworking
 - Never put names, phone numbers, emails, addresses or message text in an event.
 - Speed Insights: `<SpeedInsights />` next to `<Analytics />` in src/App.tsx.
 
+## Look and feel (Dec 2026 lift)
+- The page black is #131313 because that is the exact black in the shop photos. Dark photos fade into the page with no edge.
+  Don't change `--color-royal-bg` without checking the photos on Home and ClosingCall.
+- Fonts live in public/fonts (Playfair at weight 560, Libre Franklin), cut down to the characters the site uses. Not Google Fonts.
+  A character outside basic Latin may fall back to another font: check it.
+- Buttons: `btn btn-gold` (one main action per section) and `btn btn-line`. Text links: `link-gold`. All in src/index.css.
+- Keep out: moving review strips, shimmer, glows, icon circles as decoration, thin gold lines beside labels, tiny spaced-out capitals.
+- src/components/DoorParts.tsx: one real door (public/photos/web/door-flat.webp) cut into five parts. It arrives apart, closes when it scrolls
+  into view, and opens on a tap. People who ask for less motion get it closed.
+- src/components/ClosingCall.tsx: the closing call-to-action on Home, Services and the three service pages.
+- src/components/ProjectShowcase.tsx: the "What Robert Builds" photo picker on Home; photos come from src/data/gallery.ts.
+
+## The door designer (/order, Dec 30, 2026)
+Robert Lazau: "Build the designer". The customer's door is drawn big and changes with every choice. The door comes first and contact
+details are step 4, so people see what they're getting before we ask who they are. What gets sent to the shop is unchanged, field for field.
+- src/pages/OrderPage.tsx: the form. Steps go by name (`STEPS`: door, fit, sizes, info, review). `lookOf` turns the answers into a door;
+  anything not chosen yet is drawn as a plain white oak shaker door, on screen only. It never fills in an answer. `pictureNote` says so
+  when the picture can't show a choice (a typed-in color, "Other").
+- src/components/door/draw.ts draws the door on a canvas, in inches: the paint or wood first, then light over it. Any size, frame width,
+  paint, stain or wood works without a new picture. Paint on the door matches its swatch in src/data/finishColors.ts.
+- src/components/door/DoorStage.tsx: the wall, the shadow, the sizes, the close-up of a corner (it moves in by itself when an edge is picked)
+  and the small corners on the style buttons. If the pictures can't load, src/components/DoorPreview.tsx (the old drawing) shows instead.
+- src/components/door/Pickers.tsx: the picture buttons. The little edge drawings (`CUTS`) copy the shapes in scripts/door/light.py.
+- public/door: `light.webp` (how light falls on 4 panels and 6 edges), one sheet per wood, and `chips.webp` for the wood buttons.
+  Only the wood in use downloads.
+- scripts/door/light.py and woods.py make those pictures in Blender. Not part of the build. A new wood: add it to `WOODS`, run woods.py,
+  then add it to `WOOD_FILES` in draw.ts in the same order. A new edge or panel: `EDGES` or `stick()` in light.py, then `EDGES` or `PANELS`
+  in draw.ts, in the same order.
+- The woods are computer-made and the edge and panel shapes are our reading of the choices, not his real cutters.
+  Robert Burlacu should check both against his own samples.
+- Testing the form: the real Web3Forms key is in the code, so a test click on Send reaches the shop. Replace `fetch` and block the internet first.

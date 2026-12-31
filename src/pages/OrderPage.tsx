@@ -4,7 +4,9 @@ import {
   User, Building2, Phone, Mail, FolderOpen, CalendarDays, CheckCircle, ChevronLeft, ChevronRight,
   Plus, Copy, Trash2, Send, Printer, RotateCcw, AlertCircle, Ruler, Info, Pencil,
 } from 'lucide-react';
-import { DoorPreview } from '../components/DoorPreview';
+import { DoorStage } from '../components/door/DoorStage';
+import { EdgePicker, ShapePicker, WoodPicker } from '../components/door/Pickers';
+import type { DoorLook } from '../components/door/draw';
 import { PAINT_SWATCHES, STAIN_TINTS, findPaintSwatch } from '../data/finishColors';
 import {
   AVAILABLE_DOOR_TYPES, ENABLED_DOOR_TYPES, DOOR_STYLES, PANEL_STYLES, WOOD_SPECIES, FINISHES, FINISHES_NEEDING_COLOR, EDGE_PROFILES,
@@ -181,14 +183,14 @@ function formatDate(iso: string) {
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-function stepErrors(step: number, o: OrderState): string[] {
+function stepErrors(step: Step, o: OrderState): string[] {
   const e: string[] = [];
-  if (step === 1) {
+  if (step === 'info') {
     if (!o.name.trim()) e.push('name');
     if (o.phone.replace(/\D/g, '').length < 10) e.push('phone');
     if (!EMAIL_RE.test(o.email.trim())) e.push('email');
   }
-  if (step === 2) {
+  if (step === 'door') {
     if (!o.doorType || (o.doorType === 'Other' && !o.doorTypeOther.trim())) e.push('doorType');
     if (!o.doorStyle || (o.doorStyle === 'Other' && !o.doorStyleOther.trim())) e.push('doorStyle');
     if (o.doorStyle !== 'Slab' && (!o.panelStyle || (o.panelStyle === 'Other' && !o.panelStyleOther.trim()))) e.push('panelStyle');
@@ -196,7 +198,7 @@ function stepErrors(step: number, o: OrderState): string[] {
     if (!o.finish || (FINISHES_NEEDING_COLOR.has(o.finish) && !o.finishColor.trim())) e.push('finish');
     if (!o.edge || (o.edge === 'Other' && !o.edgeOther.trim())) e.push('edge');
   }
-  if (step === 3) {
+  if (step === 'fit') {
     if (!o.thickness) e.push('thickness');
     if (isInterior(o)) {
       if (!o.hanging) e.push('hanging');
@@ -209,7 +211,7 @@ function stepErrors(step: number, o: OrderState): string[] {
     }
     if (hasFrame(o) && (!o.frameWidth || (o.frameWidth === 'Custom' && !o.frameWidthCustom.trim()))) e.push('frameWidth');
   }
-  if (step === 4) {
+  if (step === 'sizes') {
     if (!o.measurement) e.push('measurement');
     const filled = o.rows.filter(r => !isRowBlank(r));
     if (filled.length === 0) e.push('rows-empty');
@@ -232,18 +234,51 @@ function buildDoorList(rows: DoorRow[]) {
     .join('\n');
 }
 
+// The door comes first and contact details near the end: people see what they're getting before we ask who they are.
 const STEPS = [
-  { num: 1, label: 'Your Info' },
-  { num: 2, label: 'Door Specs' },
-  { num: 3, label: 'Fit & Hardware' },
-  { num: 4, label: 'Door List' },
-  { num: 5, label: 'Review & Send' },
-];
+  { key: 'door', label: 'Your door' },
+  { key: 'fit', label: 'Fit & hardware' },
+  { key: 'sizes', label: 'Sizes' },
+  { key: 'info', label: 'Your info' },
+  { key: 'review', label: 'Review & send' },
+] as const;
+type Step = (typeof STEPS)[number]['key'];
+const stepIndex = (step: Step) => STEPS.findIndex(s => s.key === step);
+
+/* ───── the door on screen ───── */
+
+// What to draw. Anything not chosen yet is filled in with a plain white oak shaker door, on screen only.
+function lookOf(o: OrderState, width: number | null, height: number | null): DoorLook {
+  const inches = (v: number | null, or: number) => (v ? Math.min(MAX_DIMENSION, Math.max(MIN_DIMENSION, v)) : or);
+  return {
+    doorStyle: o.doorStyle || 'Cope & Stick 5-Piece',
+    panelStyle: o.panelStyle || 'Shaker',
+    species: o.species,
+    finish: o.finish || 'Clear Coat',
+    finishColor: o.finishColor,
+    edge: o.edge,
+    frameWidth: o.frameWidth,
+    frameWidthCustom: o.frameWidthCustom,
+    width: inches(width, 18),
+    height: inches(height, 30),
+  };
+}
+
+// One honest line under the picture, for anything it can't show.
+function pictureNote(o: OrderState): string {
+  if (!o.doorStyle && !o.panelStyle && !o.species && !o.finish && !o.edge) return 'This one is just an example. Pick a style to start yours.';
+  if (o.doorStyle === 'Other' || (o.doorStyle !== 'Slab' && o.panelStyle === 'Other') || o.edge === 'Other') return 'Drawn as the closest shape. Robert works from your description.';
+  if (o.species === 'Other') return 'Drawn in white oak. Robert works from your description.';
+  if ((o.finish === 'Painted' || o.finish === 'Glazed / Distressed') && !findPaintSwatch(o.finishColor)) return o.finishColor.trim() ? "That color isn't on screen, so the door is shown in white." : 'Shown in white until you pick a color.';
+  if (o.finish === 'Stained' && !STAIN_TINTS[o.finishColor] && o.finishColor !== 'Natural') return o.finishColor.trim() ? "That stain isn't on screen, so the door is shown in plain wood." : 'Shown in plain wood until you pick a stain.';
+  if (o.finish === 'Other') return "Shown in plain wood. Robert works from your description.";
+  return 'Color and grain are approximate.';
+}
 
 /* ───── small UI pieces ───── */
 
 const inputBase =
-  'w-full bg-royal-bg border text-white px-3.5 py-3 text-base sm:text-sm focus:outline-none focus:border-royal-gold transition-colors placeholder:text-royal-text-muted/40';
+  'w-full bg-royal-bg border text-white px-3.5 py-3 text-base focus:outline-none focus:border-royal-gold transition-colors placeholder:text-royal-text-muted/40';
 
 function fieldBorder(invalid: boolean) {
   return invalid ? 'border-red-400/70' : 'border-royal-border';
@@ -251,15 +286,15 @@ function fieldBorder(invalid: boolean) {
 
 function FieldLabel({ children, required, htmlFor }: { children: React.ReactNode; required?: boolean; htmlFor?: string }) {
   return (
-    <label htmlFor={htmlFor} className="block text-[11px] font-bold text-royal-text-muted uppercase tracking-wider mb-2">
-      {children} {required && <span className="text-royal-gold">*</span>}
+    <label htmlFor={htmlFor} className="block text-lg font-semibold text-white mb-3">
+      {children} {required && <span className="text-royal-gold" aria-hidden>*</span>}
     </label>
   );
 }
 
 function ErrorText({ children }: { children: React.ReactNode }) {
   return (
-    <p data-field-error className="text-red-300 text-[11px] mt-1.5 flex items-center gap-1">
+    <p data-field-error className="text-red-300 text-sm mt-1.5 flex items-center gap-1">
       <AlertCircle className="w-3 h-3 shrink-0" /> {children}
     </p>
   );
@@ -293,38 +328,18 @@ function ChoiceCards({
             onClick={() => onChange(opt.value)}
             className={`text-left p-3 border transition-all ${
               selected
-                ? 'border-royal-gold bg-royal-gold/10 shadow-[0_0_14px_rgba(201,164,122,0.15)]'
+                ? 'border-royal-gold bg-royal-gold/10'
                 : `${invalid ? 'border-red-400/50' : 'border-royal-border'} bg-royal-bg hover:border-royal-gold/60`
             }`}
           >
             <span className="flex items-center justify-between gap-2">
-              <span className={`text-sm font-bold ${selected ? 'text-white' : 'text-gray-200'}`}>{opt.label}</span>
+              <span className={`text-base font-semibold leading-tight ${selected ? 'text-white' : 'text-gray-200'}`}>{opt.label}</span>
               <span className={`w-3.5 h-3.5 rounded-full border shrink-0 ${selected ? 'border-royal-gold bg-royal-gold' : 'border-royal-border'}`} />
             </span>
-            {opt.hint && <span className="block text-[11px] text-royal-text-muted mt-1 leading-snug">{opt.hint}</span>}
+            {opt.hint && <span className="block text-sm text-royal-text-muted mt-1 leading-snug">{opt.hint}</span>}
           </button>
         );
       })}
-    </div>
-  );
-}
-
-function SpecSelect({
-  id, options, value, onChange, invalid,
-}: { id: string; options: Option[]; value: string; onChange: (v: string) => void; invalid?: boolean }) {
-  return (
-    <div className="relative">
-      <select
-        id={id}
-        aria-invalid={invalid || undefined}
-        value={value}
-        onChange={e => onChange(e.target.value)}
-        className={`${inputBase} ${fieldBorder(!!invalid)} appearance-none cursor-pointer pr-10`}
-      >
-        <option value="" disabled>Select…</option>
-        {options.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
-      </select>
-      <ChevronRight className="w-4 h-4 rotate-90 absolute right-3.5 top-1/2 -translate-y-1/2 text-royal-text-muted pointer-events-none" />
     </div>
   );
 }
@@ -351,7 +366,11 @@ function MeasureDiagram({ kind }: { kind: MeasurementType }) {
 
 export function OrderPage() {
   const [order, setOrder] = useState<OrderState>(loadDraft);
-  const [step, setStep] = useState(1);
+  const [step, setStep] = useState<Step>('door');
+  const at = stepIndex(step);
+  // Up close on a corner: 'auto' when picking an edge moved in by itself, 'on' when the customer asked.
+  const [close, setClose] = useState<'off' | 'auto' | 'on'>('off');
+  const [activeRow, setActiveRow] = useState('');
   const [showErrors, setShowErrors] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -412,9 +431,17 @@ export function OrderPage() {
   const filledRows = order.rows.filter(r => !isRowBlank(r));
   const totalDoors = filledRows.reduce((n, r) => n + (Number(r.qty) || 0), 0);
 
-  const firstSized = filledRows.find(r => parseInches(r.width) && parseInches(r.height));
+  // The door on screen takes the size being typed, or the first one in the list.
+  const sizedRows = filledRows.filter(r => parseInches(r.width) && parseInches(r.height));
+  const firstSized = sizedRows.find(r => r.id === activeRow) ?? sizedRows[0];
   const previewW = firstSized ? parseInches(firstSized.width) : null;
   const previewH = firstSized ? parseInches(firstSized.height) : null;
+
+  const look = lookOf(order, previewW, previewH);
+  const cornerLook = { ...look, width: 18, height: 30 };
+  // Any choice but the edge is judged on the whole door.
+  const pick = <K extends keyof OrderState>(key: K, value: OrderState[K]) => { set(key, value); stepBack(); };
+  const stepBack = () => setClose(c => (c === 'auto' ? 'off' : c));
 
   // Continue with something missing: glide to the first problem and put the cursor on it,
   // instead of leaving a phone user to scroll around looking for the red.
@@ -439,17 +466,23 @@ export function OrderPage() {
       return;
     }
     setShowErrors(false);
-    setStep(s => Math.min(STEPS.length, s + 1));
+    show(STEPS[Math.min(STEPS.length - 1, at + 1)].key);
   }
 
-  function goTo(target: number) {
+  function show(next: Step) {
+    setClose('off');
+    setStep(next);
+  }
+
+  function goTo(target: Step) {
     // Allow jumping back freely; jumping forward only through valid steps.
-    if (target < step) { setShowErrors(false); setStep(target); return; }
-    for (let s = step; s < target; s++) {
-      if (stepErrors(s, order).length) { setStep(s); setShowErrors(true); jumpToFirstError(); return; }
+    const to = stepIndex(target);
+    if (to < at) { setShowErrors(false); show(target); return; }
+    for (const s of STEPS.slice(at, to)) {
+      if (stepErrors(s.key, order).length) { show(s.key); setShowErrors(true); jumpToFirstError(); return; }
     }
     setShowErrors(false);
-    setStep(target);
+    show(target);
   }
 
   async function handleSubmit() {
@@ -497,7 +530,7 @@ export function OrderPage() {
     setOrder(emptyOrder());
     setSubmitted(null);
     setShowErrors(false);
-    setStep(1);
+    show('door');
   }
 
   /* ── confirmation ── */
@@ -526,13 +559,13 @@ export function OrderPage() {
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
               <button
                 onClick={() => window.print()}
-                className="px-8 py-3.5 bg-royal-gold text-royal-charcoal font-bold text-xs uppercase tracking-wider hover:bg-white hover:text-royal-charcoal transition-all flex items-center justify-center gap-2"
+                className="btn btn-gold"
               >
                 <Printer className="w-4 h-4" /> Print / Save a Copy
               </button>
               <button
                 onClick={startNewOrder}
-                className="px-8 py-3.5 border border-royal-border text-white font-bold text-xs uppercase tracking-wider hover:border-royal-gold hover:text-royal-gold transition-all flex items-center justify-center gap-2"
+                className="btn btn-line"
               >
                 <RotateCcw className="w-4 h-4" /> Start a New Order
               </button>
@@ -548,77 +581,62 @@ export function OrderPage() {
 
   return (
     <>
-      <section className="py-20 md:py-24 bg-royal-bg text-royal-text min-h-screen relative overflow-clip print:hidden">
-        {/* Ambient header image */}
-        <div className="absolute top-0 left-0 right-0 h-96 z-0 overflow-hidden pointer-events-none">
-          <img src={smallPhoto("/photos/web/wide-belt-sander-exit.jpg")} alt="" className="w-full h-full object-cover opacity-10" />
-          <div className="absolute inset-0 bg-gradient-to-b from-royal-bg/40 via-royal-bg/85 to-royal-bg" />
-        </div>
-
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 relative z-10">
-          {/* Header */}
-          <div className="text-center mb-12">
-            <div className="flex items-center justify-center gap-4 text-royal-gold mb-4">
-              <div className="w-12 h-[1px] bg-royal-gold" />
-              <span className="text-[10px] font-bold tracking-[0.2em] uppercase">Royal Brand Custom Doors</span>
-              <div className="w-12 h-[1px] bg-royal-gold" />
-            </div>
-            <h1 className="font-serif text-3xl md:text-5xl text-white font-bold mb-5 tracking-wide uppercase">
-              {ENABLED_DOOR_TYPES.length === 1 ? `Custom ${ENABLED_DOOR_TYPES[0].replace(/s$/, '')} Order` : 'Custom Door Order'}
+      <section className="pt-8 pb-20 md:pb-28 bg-royal-bg text-royal-text min-h-screen overflow-clip print:hidden">
+        <div className="max-w-[86rem] mx-auto px-4 sm:px-6 lg:px-10">
+          <div className="mb-7 lg:grid lg:grid-cols-[minmax(0,1.12fr)_minmax(0,1fr)] lg:gap-10 xl:gap-14 lg:items-end">
+            <h1 className="font-serif text-4xl md:text-5xl text-white uppercase leading-[1.08] mb-4 lg:mb-0">
+              {ENABLED_DOOR_TYPES.length === 1 ? `Design Your Custom ${ENABLED_DOOR_TYPES[0]}` : 'Design Your Custom Doors'}
             </h1>
-            <p className="text-royal-text-muted text-sm md:text-base font-light max-w-2xl mx-auto leading-relaxed">
+            <p className="text-royal-text-muted text-base max-w-2xl leading-relaxed">
               Choose your door style, wood and color, then enter the size of each door you need. Robert will double-check your
-              measurements and send you a price — <span className="text-white">nothing is made or charged until you say yes.</span>
+              measurements and send you a price. <span className="text-white">Nothing is made or charged until you say yes.</span>
             </p>
           </div>
 
-          {/* Stepper */}
-          <ol ref={stepperRef} className="scroll-mt-24 flex items-start justify-center mb-10 max-w-2xl mx-auto">
+          <ol ref={stepperRef} className="scroll-mt-24 grid grid-cols-5 gap-1.5 sm:gap-3 mb-4 lg:mb-6">
             {STEPS.map((s, i) => (
-              <React.Fragment key={s.num}>
-                <li>
-                  <button type="button" onClick={() => goTo(s.num)} className="flex flex-col items-center gap-2 group">
-                    <span
-                      className={`w-9 h-9 md:w-10 md:h-10 rounded-full flex items-center justify-center text-sm font-bold transition-all duration-300 ${
-                        step === s.num
-                          ? 'bg-royal-gold text-royal-charcoal shadow-[0_0_20px_rgba(201,164,122,0.3)]'
-                          : step > s.num
-                            ? 'bg-royal-gold/20 text-royal-gold border border-royal-gold/40'
-                            : 'border border-royal-border text-royal-text-muted group-hover:border-royal-gold/50'
-                      }`}
-                    >
-                      {step > s.num ? <CheckCircle className="w-5 h-5" /> : s.num}
-                    </span>
-                    <span className={`text-[9px] md:text-[10px] uppercase tracking-wider font-bold text-center ${step >= s.num ? 'text-royal-gold' : 'text-royal-text-muted'}`}>
-                      {s.label}
-                    </span>
-                  </button>
-                </li>
-                {i < STEPS.length - 1 && (
-                  <li aria-hidden className={`flex-1 h-[1px] mt-[18px] md:mt-5 mx-2 md:mx-4 ${step > s.num ? 'bg-royal-gold' : 'bg-royal-border'}`} />
-                )}
-              </React.Fragment>
+              <li key={s.key}>
+                <button type="button" onClick={() => goTo(s.key)} aria-current={i === at ? 'step' : undefined}
+                  className={`w-full h-full min-h-14 flex items-start text-left border-t-[3px] pt-2.5 text-[13px] sm:text-base leading-tight font-semibold transition-colors ${
+                    i <= at ? 'border-royal-gold' : 'border-royal-border'} ${i === at ? 'text-white' : i < at ? 'text-royal-gold hover:text-white' : 'text-royal-text-muted hover:text-white'}`}>
+                  {s.label}
+                </button>
+              </li>
             ))}
           </ol>
 
-          <div className="grid lg:grid-cols-12 gap-6 lg:gap-8 items-start">
-            {/* ─── Main panel ─── */}
-            <div ref={panelRef} className={`${step === 4 ? 'lg:col-span-12' : 'lg:col-span-8'} min-w-0 bg-royal-charcoal border border-royal-border p-5 sm:p-8`}>
-              {/* Live door preview that stays on screen while choosing (phones/tablets, and the full-width door list) */}
-              {step >= 2 && step <= 4 && (
-                <div className={`${step === 4 ? '' : 'lg:hidden'} sticky top-[65px] z-30 -mx-5 sm:-mx-8 -mt-5 sm:-mt-8 mb-6 px-5 sm:px-8 py-3 bg-royal-charcoal/95 backdrop-blur-md border-b border-royal-border flex items-center gap-4`}>
-                  <div className="w-[76px] shrink-0 bg-royal-bg border border-royal-border">
-                    <DoorPreview compact doorStyle={order.doorStyle} panelStyle={order.panelStyle} species={order.species}
-                      finish={order.finish} finishColor={order.finishColor} edgeProfile={order.edge} widthIn={previewW} heightIn={previewH} />
-                  </div>
-                  <div className="min-w-0 text-xs leading-relaxed">
-                    <p className="text-[10px] text-royal-gold uppercase tracking-[0.15em] font-bold">Your Door</p>
-                    <p className="text-white truncate">{[order.doorStyle && specs.doorStyle, order.doorStyle !== 'Slab' && order.panelStyle && `${specs.panelStyle} panel`].filter(Boolean).join(' · ') || 'Pick a style below'}</p>
-                    <p className="text-royal-text-muted truncate">{[order.species && specs.species, order.finish && specs.finish].filter(Boolean).join(' · ') || 'Wood and color not chosen yet'}</p>
-                    <p className="text-[10px] text-royal-text-muted/60">Colors are approximate</p>
-                  </div>
+          <div className={`lg:gap-10 xl:gap-14 lg:items-start ${
+            step === 'sizes' ? 'xl:grid xl:grid-cols-[minmax(0,21rem)_minmax(0,1fr)]'
+            : step === 'door' || step === 'fit' ? 'lg:grid lg:grid-cols-[minmax(0,1.12fr)_minmax(0,1fr)]'
+            : 'lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]'}`}>
+            {/* ─── The door, always in view while choosing ─── */}
+            <aside className={`z-30 bg-royal-bg -mx-4 sm:mx-0 mb-7 lg:mb-0 lg:sticky lg:top-24 ${
+              step === 'door' || step === 'fit' ? 'sticky top-20' : ''} ${step === 'info' ? 'hidden lg:block' : ''} ${step === 'sizes' ? 'xl:mb-0 lg:mb-8 lg:static xl:sticky' : ''}`}>
+              <DoorStage look={look} sized={!!firstSized} close={close !== 'off'}
+                label={`Your door: ${[specs.doorStyle, order.doorStyle !== 'Slab' && specs.panelStyle && `${specs.panelStyle} panel`, specs.species, specs.finish.replace(/:\s*$/, ''), specs.edge && `${specs.edge} edge`].filter(Boolean).join(', ') || 'an example, nothing chosen yet'}`}
+                className={step === 'door' ? 'h-[38svh] lg:h-[clamp(26rem,calc(100svh-22rem),46rem)]' : step === 'fit' ? 'h-[28svh] lg:h-[clamp(26rem,calc(100svh-22rem),46rem)]' : 'h-[34svh] lg:h-[26rem]'} />
+              <div className="px-4 sm:px-0 pt-1.5 pb-2 lg:pt-2.5 lg:pb-0 border-b border-royal-border lg:border-0 flex items-start justify-between gap-4">
+                <div className="min-w-0 pt-1">
+                <p className="text-white text-base font-semibold truncate lg:whitespace-normal">
+                  {[order.doorStyle && specs.doorStyle, order.doorStyle !== 'Slab' && order.panelStyle && `${specs.panelStyle} panel`, order.species && specs.species, order.finish && specs.finish.replace(/:\s*$/, ''), order.edge && `${specs.edge} edge`].filter(Boolean).join(', ') || 'Your door'}
+                </p>
+                <p className="text-sm text-royal-text-muted mt-0.5">{pictureNote(order)}</p>
+                </div>
+                <button type="button" onClick={() => setClose(c => (c === 'off' ? 'on' : 'off'))} aria-pressed={close !== 'off'} className="link-gold shrink-0 min-h-11 text-base">
+                  {close === 'off' ? 'Look closer' : 'Whole door'}
+                </button>
+              </div>
+              {(step === 'info' || step === 'review') && (
+                <div className="hidden lg:block mt-6 pt-6 border-t border-royal-border text-base text-royal-text-muted leading-relaxed">
+                  <p className="text-white font-semibold mb-1.5">Not sure about something?</p>
+                  Pick your best guess and add a note. Robert confirms every detail before building. Prefer to have him measure?{' '}
+                  <Link to="/booking" className="link-gold">Book an on-site estimate</Link>.
                 </div>
               )}
+            </aside>
+
+            {/* ─── Choices ─── */}
+            <div ref={panelRef} className="min-w-0">
               {showErrors && errors.length > 0 && (
                 <div className="mb-6 p-3.5 border border-red-400/40 bg-red-400/5 text-red-200 text-sm flex items-start gap-2.5" role="alert">
                   <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
@@ -627,9 +645,9 @@ export function OrderPage() {
               )}
 
               {/* STEP 1 — customer info */}
-              {step === 1 && (
+              {step === 'info' && (
                 <div>
-                  <StepTitle n={1} title="Your Information" sub="So Robert can reach you about this order." />
+                  <StepTitle title="Your Information" sub="So Robert can reach you about this order." />
                   <div className="grid sm:grid-cols-2 gap-5">
                     <div className="sm:col-span-2">
                       <FieldLabel htmlFor="name" required>Customer Name</FieldLabel>
@@ -650,17 +668,17 @@ export function OrderPage() {
                       {err('email') && <ErrorText>Enter a valid email address</ErrorText>}
                     </div>
                     <div>
-                      <FieldLabel htmlFor="company">Company <span className="normal-case font-normal tracking-normal">(optional)</span></FieldLabel>
+                      <FieldLabel htmlFor="company">Company <span className="font-normal text-base text-royal-text-muted">(optional)</span></FieldLabel>
                       <IconInput id="company" icon={<Building2 className="w-4 h-4" />} autoComplete="organization" placeholder="Contractor or business name"
                         value={order.company} onChange={e => set('company', e.target.value)} />
                     </div>
                     <div>
-                      <FieldLabel htmlFor="project">Job / Project Name <span className="normal-case font-normal tracking-normal">(optional)</span></FieldLabel>
+                      <FieldLabel htmlFor="project">Job / Project Name <span className="font-normal text-base text-royal-text-muted">(optional)</span></FieldLabel>
                       <IconInput id="project" icon={<FolderOpen className="w-4 h-4" />} placeholder="e.g. Miller kitchen remodel"
                         value={order.project} onChange={e => set('project', e.target.value)} />
                     </div>
                     <div className="sm:col-span-2">
-                      <FieldLabel htmlFor="foundUs">How did you find us? <span className="normal-case font-normal tracking-normal">(optional)</span></FieldLabel>
+                      <FieldLabel htmlFor="foundUs">How did you find us? <span className="font-normal text-base text-royal-text-muted">(optional)</span></FieldLabel>
                       <div className="relative">
                         <select
                           id="foundUs"
@@ -674,7 +692,7 @@ export function OrderPage() {
                         <ChevronRight className="w-4 h-4 rotate-90 absolute right-3.5 top-1/2 -translate-y-1/2 text-royal-text-muted pointer-events-none" />
                       </div>
                     </div>
-                    <div className="sm:col-span-2 flex items-center gap-2 text-xs text-royal-text-muted">
+                    <div className="sm:col-span-2 flex items-center gap-2 text-sm text-royal-text-muted">
                       <CalendarDays className="w-4 h-4 text-royal-gold" /> Order date: <span className="text-white">{orderDate}</span>
                     </div>
                   </div>
@@ -682,11 +700,11 @@ export function OrderPage() {
               )}
 
               {/* STEP 2 — door specifications */}
-              {step === 2 && (
+              {step === 'door' && (
                 <div>
-                  <StepTitle n={2} title="Door Specifications" sub="These apply to every door in this order. Need a different style? Place a second order or add a note." />
+                  <StepTitle title="Your Door" sub="These apply to every door in this order. Need a different style? Place a second order or add a note." />
 
-                  <div className="space-y-7">
+                  <div className="space-y-10">
                     {AVAILABLE_DOOR_TYPES.length > 1 && <div>
                       <FieldLabel required>What Are You Ordering?</FieldLabel>
                       <ChoiceCards options={AVAILABLE_DOOR_TYPES} value={order.doorType} onChange={v => set('doorType', v)} invalid={err('doorType')} />
@@ -699,7 +717,8 @@ export function OrderPage() {
 
                     <div>
                       <FieldLabel required>Door Style</FieldLabel>
-                      <ChoiceCards options={DOOR_STYLES} value={order.doorStyle} onChange={v => set('doorStyle', v)} invalid={err('doorStyle')} />
+                      <ShapePicker label="Door style" options={DOOR_STYLES} value={order.doorStyle} onChange={v => pick('doorStyle', v)} invalid={err('doorStyle')}
+                        lookFor={v => ({ ...cornerLook, doorStyle: v, finish: 'Clear Coat', finishColor: '' })} />
                       {order.doorStyle === 'Other' && (
                         <input className={`${inputBase} ${fieldBorder(err('doorStyle'))} mt-2`} placeholder="Describe the door style"
                           value={order.doorStyleOther} onChange={e => set('doorStyleOther', e.target.value)} />
@@ -710,7 +729,8 @@ export function OrderPage() {
                     {order.doorStyle !== 'Slab' && (
                       <div>
                         <FieldLabel required>Panel Style</FieldLabel>
-                        <ChoiceCards options={PANEL_STYLES} value={order.panelStyle} onChange={v => set('panelStyle', v)} invalid={err('panelStyle')} />
+                        <ShapePicker label="Panel style" options={PANEL_STYLES} value={order.panelStyle} onChange={v => pick('panelStyle', v)} invalid={err('panelStyle')}
+                          lookFor={v => ({ ...cornerLook, panelStyle: v })} />
                         {order.panelStyle === 'Other' && (
                           <input className={`${inputBase} ${fieldBorder(err('panelStyle'))} mt-2`} placeholder="Describe the panel (e.g. glass-ready, beadboard)"
                             value={order.panelStyleOther} onChange={e => set('panelStyleOther', e.target.value)} />
@@ -719,47 +739,36 @@ export function OrderPage() {
                       </div>
                     )}
 
-                    <div className="grid sm:grid-cols-2 gap-5">
-                      <div>
-                        <FieldLabel htmlFor="species" required>Wood Species / Material</FieldLabel>
-                        <SpecSelect id="species" options={WOOD_SPECIES} value={order.species} onChange={changeSpecies} invalid={err('species')} />
-                        {order.species === 'Other' && (
-                          <input className={`${inputBase} ${fieldBorder(err('species'))} mt-2`} placeholder="Which wood or material?"
-                            value={order.speciesOther} onChange={e => set('speciesOther', e.target.value)} />
-                        )}
-                        {err('species') && <ErrorText>Choose a wood or material</ErrorText>}
-                      </div>
-                      <div>
-                        <FieldLabel htmlFor="edge" required>Profile / Edge Detail</FieldLabel>
-                        <SpecSelect id="edge" options={EDGE_PROFILES} value={order.edge} onChange={v => set('edge', v)} invalid={err('edge')} />
-                        {order.edge === 'Other' && (
-                          <input className={`${inputBase} ${fieldBorder(err('edge'))} mt-2`} placeholder="Describe the edge profile"
-                            value={order.edgeOther} onChange={e => set('edgeOther', e.target.value)} />
-                        )}
-                        {err('edge') && <ErrorText>Choose an edge profile</ErrorText>}
-                      </div>
+                    <div>
+                      <FieldLabel required>Wood</FieldLabel>
+                      <WoodPicker label="Wood" options={WOOD_SPECIES} value={order.species} onChange={v => { changeSpecies(v); stepBack(); }} invalid={err('species')} />
+                      {order.species === 'Other' && (
+                        <input className={`${inputBase} ${fieldBorder(err('species'))} mt-2`} placeholder="Which wood or material?" aria-label="Which wood or material?"
+                          value={order.speciesOther} onChange={e => set('speciesOther', e.target.value)} />
+                      )}
+                      {err('species') && <ErrorText>Choose a wood or material</ErrorText>}
                     </div>
 
                     <div>
                       <FieldLabel required>Finish / Color</FieldLabel>
                       <ChoiceCards
                         options={order.species === PAINT_GRADE ? FINISHES.filter(f => PAINT_GRADE_FINISHES.has(f.value)) : FINISHES}
-                        value={order.finish} onChange={changeFinish} columns="grid-cols-2 sm:grid-cols-4" invalid={err('finish')} />
+                        value={order.finish} onChange={v => { changeFinish(v); stepBack(); }} columns="grid-cols-2" invalid={err('finish')} />
                       {order.species === PAINT_GRADE && (
-                        <p className="text-[11px] text-royal-text-muted mt-1.5">Paint-grade wood is made for painting, so stain and clear coats aren't offered.</p>
+                        <p className="text-sm text-royal-text-muted mt-1.5">Paint-grade wood is made for painting, so stain and clear coats aren't offered.</p>
                       )}
                       {order.finish === 'Stained' && STAINS_BY_SPECIES[order.species] && (
                         <div className="mt-3">
-                          <p className="text-[11px] text-royal-text-muted mb-2">Stain colors for {order.species} — tap one to see it on your door:</p>
-                          <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5" role="radiogroup" aria-label="Stain color">
+                          <p className="text-sm text-royal-text-muted mb-2">Stain colors for {order.species} — tap one to see it on your door:</p>
+                          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3 gap-2" role="radiogroup" aria-label="Stain color">
                             {STAINS_BY_SPECIES[order.species].map(name => {
                               const selected = !order.finishCustom && order.finishColor === name;
                               return (
                                 <button key={name} type="button" role="radio" aria-checked={selected} aria-label={name}
                                   onClick={() => setOrder(o => ({ ...o, finishCustom: false, finishColor: name }))}
-                                  className={`flex items-center gap-2 px-2 py-1.5 border text-left text-xs transition-colors ${
+                                  className={`flex items-center gap-2.5 px-3 min-h-11 border text-left text-base transition-colors ${
                                     selected ? 'border-royal-gold bg-royal-gold/10 text-white' : 'border-royal-border text-gray-300 hover:border-royal-gold/60'}`}>
-                                  <span className="w-5 h-5 rounded-full border border-black/30 shrink-0"
+                                  <span className="w-6 h-6 border border-white/10 shrink-0"
                                     style={{ background: STAIN_TINTS[name] ?? 'linear-gradient(135deg,#e2c9a0,#b8935f)' }} />
                                   {name}
                                 </button>
@@ -767,7 +776,7 @@ export function OrderPage() {
                             })}
                             <button type="button" role="radio" aria-checked={order.finishCustom} aria-label="Other stain"
                               onClick={() => setOrder(o => ({ ...o, finishCustom: true, finishColor: '' }))}
-                              className={`px-2 py-1.5 border text-left text-xs ${order.finishCustom ? 'border-royal-gold bg-royal-gold/10 text-white' : 'border-royal-border text-gray-300 hover:border-royal-gold/60'}`}>
+                              className={`px-3 min-h-11 border text-left text-base ${order.finishCustom ? 'border-royal-gold bg-royal-gold/10 text-white' : 'border-royal-border text-gray-300 hover:border-royal-gold/60'}`}>
                               Something else…
                             </button>
                           </div>
@@ -775,20 +784,20 @@ export function OrderPage() {
                       )}
                       {(order.finish === 'Painted' || order.finish === 'Glazed / Distressed') && (
                         <div className="mt-3">
-                          <p className="text-[11px] text-royal-text-muted mb-2">Popular cabinet colors — tap one to see it on your door:</p>
-                          <div className="grid grid-cols-5 sm:grid-cols-9 gap-1.5" role="radiogroup" aria-label="Paint color">
+                          <p className="text-sm text-royal-text-muted mb-2">Popular cabinet colors — tap one to see it on your door:</p>
+                          <div className="grid grid-cols-6 sm:grid-cols-9 lg:grid-cols-7 xl:grid-cols-9 gap-1.5" role="radiogroup" aria-label="Paint color">
                             {PAINT_SWATCHES.map(sw => {
                               const selected = findPaintSwatch(order.finishColor)?.label === sw.label;
                               return (
                                 <button key={sw.label} type="button" role="radio" aria-checked={selected} aria-label={sw.label} title={sw.label}
                                   onClick={() => set('finishColor', sw.label)}
-                                  className={`aspect-square border-2 transition-transform hover:scale-110 ${selected ? 'border-royal-gold scale-110' : 'border-black/40'}`}
+                                  className={`aspect-square border border-white/10 outline-offset-2 ${selected ? 'outline-2 outline-royal-gold' : 'hover:outline-2 hover:outline-royal-gold/50'}`}
                                   style={{ background: sw.hex }} />
                               );
                             })}
                           </div>
                           {findPaintSwatch(order.finishColor) && (
-                            <p className="text-xs text-white mt-2">Selected: <span className="text-royal-gold font-bold">{findPaintSwatch(order.finishColor)!.label}</span></p>
+                            <p className="text-sm text-white mt-2">Selected: <span className="text-royal-gold font-bold">{findPaintSwatch(order.finishColor)!.label}</span></p>
                           )}
                         </div>
                       )}
@@ -805,7 +814,17 @@ export function OrderPage() {
                     </div>
 
                     <div>
-                      <FieldLabel htmlFor="doorReference">Have a Specific Door in Mind? <span className="normal-case font-normal tracking-normal">(optional)</span></FieldLabel>
+                      <FieldLabel required>Outside Edge</FieldLabel>
+                      <EdgePicker label="Outside edge" options={EDGE_PROFILES} value={order.edge} onChange={v => { set('edge', v); setClose(c => (c === 'on' ? c : v === 'Other' ? 'off' : 'auto')); }} invalid={err('edge')} />
+                      {order.edge === 'Other' && (
+                        <input className={`${inputBase} ${fieldBorder(err('edge'))} mt-2`} placeholder="Describe the edge profile" aria-label="Describe the edge profile"
+                          value={order.edgeOther} onChange={e => set('edgeOther', e.target.value)} />
+                      )}
+                      {err('edge') && <ErrorText>Choose an edge</ErrorText>}
+                    </div>
+
+                    <div>
+                      <FieldLabel htmlFor="doorReference">Have a Specific Door in Mind? <span className="font-normal text-base text-royal-text-muted">(optional)</span></FieldLabel>
                       <input id="doorReference" className={`${inputBase} border-royal-border`}
                         placeholder="Model number, a link to a photo, or describe it"
                         value={order.doorReference} onChange={e => set('doorReference', e.target.value)} />
@@ -815,14 +834,14 @@ export function OrderPage() {
               )}
 
               {/* STEP 3 — fit & hardware */}
-              {step === 3 && (
+              {step === 'fit' && (
                 <div>
-                  <StepTitle n={3} title="Fit & Hardware"
+                  <StepTitle title="Fit & Hardware"
                     sub={isInterior(order)
                       ? 'How the doors will hang. Not sure? Pick "Not sure" — Robert will go over it with you.'
                       : 'How the doors fit your cabinets. Not sure? Pick "Not sure" — Robert will go over it with you.'} />
 
-                  <div className="space-y-7">
+                  <div className="space-y-10">
                     <div>
                       <FieldLabel required>Door Thickness</FieldLabel>
                       <ChoiceCards options={isInterior(order) ? INTERIOR_THICKNESS : CABINET_THICKNESS} value={order.thickness}
@@ -845,7 +864,7 @@ export function OrderPage() {
                         <div>
                           <FieldLabel required>Hole for a Knob or Lever?</FieldLabel>
                           <ChoiceCards options={LOCK_BORE} value={order.lockBore} onChange={v => set('lockBore', v)} invalid={err('lockBore')} />
-                          <p className="text-[11px] text-royal-text-muted mt-1.5">Backset is the distance from the door edge to the centre of the knob — match your other doors.</p>
+                          <p className="text-sm text-royal-text-muted mt-1.5">Backset is the distance from the door edge to the centre of the knob — match your other doors.</p>
                           {err('lockBore') && <ErrorText>Choose one</ErrorText>}
                         </div>
                       </>
@@ -902,9 +921,9 @@ export function OrderPage() {
               )}
 
               {/* STEP 4 — door list */}
-              {step === 4 && (
+              {step === 'sizes' && (
                 <div>
-                  <StepTitle n={4} title="Door List" sub="One line per size. Fractions are fine — type 15 3/8 or 15.375." />
+                  <StepTitle title="Sizes" sub="One line per size. Fractions are fine: type 15 3/8 or 15.375." />
 
                   <FieldLabel required>Measurements Are</FieldLabel>
                   <div className="grid sm:grid-cols-2 gap-3 mb-2" role="radiogroup" aria-invalid={err('measurement') || undefined}>
@@ -921,7 +940,7 @@ export function OrderPage() {
                               <span className={`w-3.5 h-3.5 rounded-full border ${selected ? 'border-royal-gold bg-royal-gold' : 'border-royal-border'}`} />
                               {kind}
                             </span>
-                            <span className="block text-[11px] text-royal-text-muted mt-1 leading-snug">
+                            <span className="block text-sm text-royal-text-muted mt-1 leading-snug">
                               {kind === 'Exact Door Size'
                                 ? 'The finished size of each door. We build exactly what you enter.'
                                 : 'The inside of the cabinet opening. Robert works out the door size and overlay.'}
@@ -933,7 +952,7 @@ export function OrderPage() {
                   </div>
                   {err('measurement') && <ErrorText>Tell us which kind of measurement you're giving</ErrorText>}
 
-                  <div className="flex items-start gap-2 text-[11px] text-royal-text-muted mt-4 mb-3 p-3 bg-white/[0.02] border border-royal-border">
+                  <div className="flex items-start gap-2 text-sm text-royal-text-muted mt-4 mb-3 p-3 bg-white/[0.02] border border-royal-border">
                     <Info className="w-3.5 h-3.5 text-royal-gold shrink-0 mt-0.5" />
                     <span>
                       <strong className="text-white">Width</strong> is side to side, <strong className="text-white">height</strong> is top to bottom.
@@ -944,11 +963,11 @@ export function OrderPage() {
                   </div>
 
                   <details className="mb-6 border border-royal-border bg-white/[0.02] group">
-                    <summary className="cursor-pointer select-none p-3 text-xs font-bold text-royal-gold uppercase tracking-wider flex items-center gap-2">
+                    <summary className="cursor-pointer select-none p-3 text-base font-semibold text-royal-gold flex items-center gap-2">
                       <Ruler className="w-3.5 h-3.5" /> How to measure
                       <ChevronRight className="w-3.5 h-3.5 ml-auto transition-transform group-open:rotate-90" />
                     </summary>
-                    <ul className="px-4 pb-4 space-y-2 text-xs text-royal-text-muted leading-relaxed list-disc pl-8">
+                    <ul className="px-4 pb-4 space-y-2 text-sm text-royal-text-muted leading-relaxed list-disc pl-8">
                       <li>Use a metal tape and measure to the nearest <strong className="text-white">1/16"</strong>.</li>
                       <li><strong className="text-white">Replacing doors?</strong> Measure the old doors themselves and choose "Exact Door Size". It's the most reliable way.</li>
                       <li><strong className="text-white">Measuring openings?</strong> Measure inside the frame at the top, middle and bottom, and use the smallest number.</li>
@@ -959,7 +978,7 @@ export function OrderPage() {
                   </details>
 
                   {/* Column headers (desktop) */}
-                  <div className="hidden md:grid grid-cols-[1.5rem_4rem_minmax(6.5rem,1fr)_minmax(6.5rem,1fr)_11rem_minmax(8rem,1.6fr)_4.5rem] gap-2 px-1 mb-2 text-[10px] font-bold uppercase tracking-wider text-royal-text-muted">
+                  <div className="hidden md:grid grid-cols-[1.5rem_4rem_minmax(6.5rem,1fr)_minmax(6.5rem,1fr)_11rem_minmax(8rem,1.6fr)_4.5rem] gap-2 px-1 mb-2 text-sm font-bold text-royal-text-muted">
                     <span>#</span><span>Qty</span><span>Width</span><span>Height</span><span>{isInterior(order) ? 'Swing L/R' : 'Hinge L/R'}</span><span>Notes</span><span />
                   </div>
 
@@ -970,12 +989,12 @@ export function OrderPage() {
                       const w = parseInches(row.width);
                       const h = parseInches(row.height);
                       return (
-                        <div key={row.id}
+                        <div key={row.id} onFocus={() => setActiveRow(row.id)}
                           className="grid grid-cols-[3.5rem_1fr_1fr] md:grid-cols-[1.5rem_4rem_minmax(6.5rem,1fr)_minmax(6.5rem,1fr)_11rem_minmax(8rem,1.6fr)_4.5rem] gap-2 items-start p-3 md:p-1 border border-royal-border md:border-0 bg-royal-bg md:bg-transparent">
-                          <span className="hidden md:flex h-11 items-center text-xs text-royal-text-muted font-mono">{i + 1}</span>
+                          <span className="hidden md:flex h-11 items-center text-sm text-royal-text-muted font-mono">{i + 1}</span>
 
                           <div>
-                            <span className="md:hidden block text-[10px] uppercase tracking-wider text-royal-text-muted font-bold mb-1">Qty</span>
+                            <span className="md:hidden block text-sm text-royal-text-muted mb-1">Qty</span>
                             <input aria-label={`Line ${i + 1} quantity`} type="number" min={1} inputMode="numeric" value={row.qty}
                               onChange={e => updateRow(row.id, { qty: e.target.value })}
                               aria-invalid={!!re.qty || undefined}
@@ -986,7 +1005,7 @@ export function OrderPage() {
                             const parsed = dim === 'width' ? w : h;
                             return (
                               <div key={dim}>
-                                <span className="md:hidden block text-[10px] uppercase tracking-wider text-royal-text-muted font-bold mb-1">{dim}</span>
+                                <span className="md:hidden block text-sm text-royal-text-muted mb-1">{dim}</span>
                                 <div className="relative">
                                   <input aria-label={`Line ${i + 1} ${dim} in inches`} placeholder={dim === 'width' ? '15 3/8' : '30'} value={row[dim]}
                                     onChange={e => updateRow(row.id, { [dim]: e.target.value })}
@@ -995,32 +1014,32 @@ export function OrderPage() {
                                   <span className="absolute right-3 top-1/2 -translate-y-1/2 text-royal-text-muted/60 text-sm pointer-events-none">"</span>
                                 </div>
                                 {re[dim] ? (
-                                  <p className="text-red-300 text-[10px] mt-1">{re[dim]}</p>
+                                  <p className="text-red-300 text-sm mt-1">{re[dim]}</p>
                                 ) : parsed !== null && row[dim].trim() !== formatInches(parsed).replace('"', '') ? (
-                                  <p className="text-royal-gold/80 text-[10px] mt-1">= {formatInches(parsed)}</p>
+                                  <p className="text-royal-gold/80 text-sm mt-1">= {formatInches(parsed)}</p>
                                 ) : null}
                               </div>
                             );
                           })}
 
                           <div className="col-span-3 md:col-span-1">
-                            <span className="md:hidden block text-[10px] uppercase tracking-wider text-royal-text-muted font-bold mb-1">{isInterior(order) ? 'Swing side' : 'Hinge side'}</span>
+                            <span className="md:hidden block text-sm text-royal-text-muted mb-1">{isInterior(order) ? 'Swing side' : 'Hinge side'}</span>
                             <div className={`grid grid-cols-4 border h-11 ${re.hinge ? 'border-red-400/70' : 'border-royal-border'}`} role="radiogroup" aria-invalid={!!re.hinge || undefined} aria-label={`Line ${i + 1} hinge side`}>
                               {HINGE_OPTIONS.map(opt => (
                                 <button key={opt.value} type="button" role="radio" aria-checked={row.hinge === opt.value} title={opt.title}
                                   onClick={() => updateRow(row.id, { hinge: opt.value })}
-                                  className={`text-xs font-bold transition-colors ${
+                                  className={`text-sm font-bold transition-colors ${
                                     row.hinge === opt.value ? 'bg-royal-gold text-royal-charcoal' : 'text-royal-text-muted hover:text-white hover:bg-white/5'
                                   }`}>
                                   {opt.label}
                                 </button>
                               ))}
                             </div>
-                            {re.hinge && <p className="text-red-300 text-[10px] mt-1">{re.hinge}</p>}
+                            {re.hinge && <p className="text-red-300 text-sm mt-1">{re.hinge}</p>}
                           </div>
 
                           <div className="col-span-3 md:col-span-1">
-                            <span className="md:hidden block text-[10px] uppercase tracking-wider text-royal-text-muted font-bold mb-1">Notes</span>
+                            <span className="md:hidden block text-sm text-royal-text-muted mb-1">Notes</span>
                             <input aria-label={`Line ${i + 1} notes`} placeholder="Optional — e.g. sink base, glass" value={row.notes}
                               onChange={e => updateRow(row.id, { notes: e.target.value })}
                               onKeyDown={e => { if (e.key === 'Enter' && i === order.rows.length - 1) { e.preventDefault(); addRow(); } }}
@@ -1029,11 +1048,11 @@ export function OrderPage() {
 
                           <div className="col-span-3 md:col-span-1 flex md:h-11 items-center justify-end gap-1">
                             <button type="button" onClick={() => addRow(row)} title="Duplicate this line" aria-label={`Duplicate line ${i + 1}`}
-                              className="p-2 text-royal-text-muted hover:text-royal-gold transition-colors flex items-center gap-1 text-[10px] uppercase tracking-wider font-bold">
+                              className="p-2 text-royal-text-muted hover:text-royal-gold transition-colors flex items-center gap-1 text-sm font-semibold">
                               <Copy className="w-4 h-4" /><span className="md:hidden">Duplicate</span>
                             </button>
                             <button type="button" onClick={() => removeRow(row.id)} title="Remove this line" aria-label={`Remove line ${i + 1}`}
-                              className="p-2 text-royal-text-muted hover:text-red-400 transition-colors flex items-center gap-1 text-[10px] uppercase tracking-wider font-bold">
+                              className="p-2 text-royal-text-muted hover:text-red-400 transition-colors flex items-center gap-1 text-sm font-semibold">
                               <Trash2 className="w-4 h-4" /><span className="md:hidden">Remove</span>
                             </button>
                           </div>
@@ -1046,17 +1065,17 @@ export function OrderPage() {
 
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mt-4">
                     <button type="button" onClick={() => addRow()}
-                      className="px-5 py-3 border border-dashed border-royal-gold/50 text-royal-gold font-bold text-xs uppercase tracking-wider hover:bg-royal-gold/10 transition-all flex items-center justify-center gap-2">
+                      className="px-5 py-3 border border-dashed border-royal-gold/50 text-royal-gold font-semibold text-base hover:bg-royal-gold/10 transition-all flex items-center justify-center gap-2">
                       <Plus className="w-4 h-4" /> Add Another Size
                     </button>
-                    <p className="text-xs text-royal-text-muted text-center sm:text-right">
+                    <p className="text-sm text-royal-text-muted text-center sm:text-right">
                       <span className="text-white font-bold">{totalDoors}</span> {totalDoors === 1 ? 'door' : 'doors'} on{' '}
                       <span className="text-white font-bold">{filledRows.length}</span> {filledRows.length === 1 ? 'line' : 'lines'}
                     </p>
                   </div>
 
                   <div className="mt-8">
-                    <FieldLabel htmlFor="orderNotes">Notes for the whole order <span className="normal-case font-normal tracking-normal">(optional)</span></FieldLabel>
+                    <FieldLabel htmlFor="orderNotes">Notes for the whole order <span className="font-normal text-base text-royal-text-muted">(optional)</span></FieldLabel>
                     <textarea id="orderNotes" rows={3} value={order.orderNotes} onChange={e => set('orderNotes', e.target.value)}
                       placeholder="Grain direction, anything that's different about certain doors…"
                       className={`${inputBase} border-royal-border resize-y`} />
@@ -1074,21 +1093,21 @@ export function OrderPage() {
                       {err('deliveryAddress') && <ErrorText>Enter where to deliver</ErrorText>}
                     </div>
                     <div>
-                      <FieldLabel htmlFor="neededBy">Need Them By <span className="normal-case font-normal tracking-normal">(optional)</span></FieldLabel>
+                      <FieldLabel htmlFor="neededBy">Need Them By <span className="font-normal text-base text-royal-text-muted">(optional)</span></FieldLabel>
                       <input id="neededBy" type="date" value={order.neededBy} onChange={e => set('neededBy', e.target.value)}
                         className={`${inputBase} border-royal-border [color-scheme:dark]`} />
-                      <p className="text-[11px] text-royal-text-muted mt-1.5">Most orders take 2–3 weeks once sizes are confirmed.</p>
+                      <p className="text-sm text-royal-text-muted mt-1.5">Most orders take 2–3 weeks once sizes are confirmed.</p>
                     </div>
                   </div>
                 </div>
               )}
 
               {/* STEP 5 — review */}
-              {step === 5 && (
+              {step === 'review' && (
                 <div>
-                  <StepTitle n={5} title="Review & Send" sub="Check everything below. You can jump back to any section to fix it." />
+                  <StepTitle title="Review & Send" sub="Check everything below. You can jump back to any section to fix it." />
 
-                  <ReviewSection title="Customer" onEdit={() => goTo(1)}>
+                  <ReviewSection title="Customer" onEdit={() => goTo('info')}>
                     <ReviewRow label="Name" value={order.name} />
                     {order.company.trim() && <ReviewRow label="Company" value={order.company} />}
                     <ReviewRow label="Phone" value={order.phone} />
@@ -1097,7 +1116,7 @@ export function OrderPage() {
                     <ReviewRow label="Order Date" value={orderDate} />
                   </ReviewSection>
 
-                  <ReviewSection title="Door Specifications" onEdit={() => goTo(2)}>
+                  <ReviewSection title="Door Specifications" onEdit={() => goTo('door')}>
                     <ReviewRow label="Ordering" value={specs.doorType} />
                     <ReviewRow label="Door Style" value={specs.doorStyle} />
                     <ReviewRow label="Panel Style" value={specs.panelStyle} />
@@ -1107,15 +1126,15 @@ export function OrderPage() {
                     {order.doorReference.trim() && <ReviewRow label="Door in Mind" value={order.doorReference} />}
                   </ReviewSection>
 
-                  <ReviewSection title="Fit & Hardware" onEdit={() => goTo(3)}>
+                  <ReviewSection title="Fit & Hardware" onEdit={() => goTo('fit')}>
                     {fitSummary(order).map(([label, value]) => <React.Fragment key={label}><ReviewRow label={label} value={value} /></React.Fragment>)}
                   </ReviewSection>
 
-                  <ReviewSection title={`Door List — ${order.measurement}`} onEdit={() => goTo(4)}>
-                    <div className="overflow-x-auto -mx-1">
+                  <ReviewSection title={`Door List — ${order.measurement}`} onEdit={() => goTo('sizes')}>
+                    <div className="overflow-x-auto -mx-1" tabIndex={0} role="region" aria-label="Your doors">
                       <table className="w-full text-sm min-w-[460px]">
                         <thead>
-                          <tr className="text-[10px] uppercase tracking-wider text-royal-text-muted text-left border-b border-royal-border">
+                          <tr className="text-sm text-royal-text-muted text-left border-b border-royal-border">
                             <th className="py-2 px-1 font-bold">Qty</th>
                             <th className="py-2 px-1 font-bold">Width</th>
                             <th className="py-2 px-1 font-bold">Height</th>
@@ -1136,7 +1155,7 @@ export function OrderPage() {
                         </tbody>
                       </table>
                     </div>
-                    <p className="text-xs text-royal-text-muted mt-3">
+                    <p className="text-sm text-royal-text-muted mt-3">
                       Total: <span className="text-white font-bold">{totalDoors} {totalDoors === 1 ? 'door' : 'doors'}</span>
                     </p>
                     {order.orderNotes.trim() && <ReviewRow label="Order Notes" value={order.orderNotes} />}
@@ -1144,7 +1163,7 @@ export function OrderPage() {
                     {order.neededBy && <ReviewRow label="Needed By" value={formatDate(order.neededBy)} />}
                   </ReviewSection>
 
-                  <div className="p-4 bg-royal-gold/5 border border-royal-gold/20 text-xs text-royal-text-muted leading-relaxed flex gap-3">
+                  <div className="p-4 bg-royal-gold/5 border border-royal-gold/20 text-sm text-royal-text-muted leading-relaxed flex gap-3">
                     <Ruler className="w-4 h-4 text-royal-gold shrink-0 mt-0.5" />
                     <span>
                       Robert reviews every measurement before cutting. You'll get a quote and timeline by phone or email —
@@ -1163,60 +1182,23 @@ export function OrderPage() {
 
               {/* Nav buttons */}
               <div className="flex items-center justify-between gap-3 mt-8 pt-6 border-t border-royal-border">
-                {step > 1 ? (
-                  <button type="button" onClick={() => goTo(step - 1)}
-                    className="px-5 py-3.5 border border-royal-border text-white font-bold text-xs uppercase tracking-wider hover:border-royal-gold hover:text-royal-gold transition-all flex items-center gap-2">
-                    <ChevronLeft className="w-4 h-4" /> Back
+                {at > 0 ? (
+                  <button type="button" onClick={() => goTo(STEPS[at - 1].key)} className="btn btn-line">
+                    <ChevronLeft className="w-5 h-5 -ml-1" /> Back
                   </button>
                 ) : <span />}
-                {step < STEPS.length ? (
-                  <button type="button" onClick={goNext}
-                    className="px-7 py-3.5 bg-royal-gold text-royal-charcoal font-bold text-xs uppercase tracking-wider hover:bg-white hover:text-royal-charcoal transition-all flex items-center gap-2">
-                    Continue <ChevronRight className="w-4 h-4" />
+                {at < STEPS.length - 1 ? (
+                  <button type="button" onClick={goNext} className="btn btn-gold">
+                    Next: {STEPS[at + 1].label.toLowerCase()} <ChevronRight className="w-5 h-5 -mr-1" />
                   </button>
                 ) : (
-                  <button type="button" onClick={handleSubmit} disabled={submitting}
-                    className="px-7 py-3.5 bg-royal-gold text-royal-charcoal font-bold text-xs uppercase tracking-wider hover:bg-white hover:text-royal-charcoal transition-all flex items-center gap-2 disabled:opacity-60 disabled:cursor-wait">
-                    <Send className="w-4 h-4" /> {submitting ? 'Sending…' : 'Send Order to Robert'}
+                  <button type="button" onClick={handleSubmit} disabled={submitting} className="btn btn-gold disabled:opacity-60 disabled:cursor-not-allowed">
+                    <Send className="w-5 h-5" /> {submitting ? 'Sending…' : 'Send Order to Robert'}
                   </button>
                 )}
               </div>
             </div>
 
-            {/* ─── Sidebar summary ─── */}
-            <aside className={`${step === 4 ? 'hidden' : 'hidden lg:block'} lg:col-span-4 sticky top-24 space-y-4`}>
-              <div className="bg-royal-charcoal border border-royal-border p-6">
-                <h3 className="text-[11px] text-royal-gold uppercase tracking-[0.15em] font-bold mb-4 text-center">Your Door</h3>
-                <div className="bg-royal-bg border border-royal-border p-2 mb-5 max-w-[250px] mx-auto">
-                  <DoorPreview doorStyle={order.doorStyle} panelStyle={order.panelStyle} species={order.species}
-                    finish={order.finish} finishColor={order.finishColor} edgeProfile={order.edge} widthIn={previewW} heightIn={previewH} />
-                </div>
-                <p className="text-[10px] text-royal-text-muted/70 text-center -mt-3 mb-5">Colors on screen are approximate.</p>
-                <dl className="space-y-1.5 text-xs">
-                  {[
-                    ['Type', order.doorType && specs.doorType],
-                    ['Style', order.doorStyle && specs.doorStyle],
-                    ['Panel', order.doorStyle && order.doorStyle !== 'Slab' ? order.panelStyle && specs.panelStyle : order.doorStyle ? '—' : ''],
-                    ['Wood', order.species && specs.species],
-                    ['Finish', order.finish && specs.finish],
-                    ['Edge', order.edge && specs.edge],
-                    ['Thickness', order.thickness],
-                    ['Doors', totalDoors ? `${totalDoors} on ${filledRows.length} ${filledRows.length === 1 ? 'line' : 'lines'}` : ''],
-                  ].map(([label, value]) => (
-                    <div key={label as string} className="flex justify-between gap-4">
-                      <dt className="text-royal-text-muted">{label}</dt>
-                      <dd className={`text-right ${value ? 'text-white' : 'text-royal-text-muted/40 italic'}`}>{value || 'Not chosen'}</dd>
-                    </div>
-                  ))}
-                </dl>
-              </div>
-              {/* Only when there's room — while choosing colors the door preview needs the whole column */}
-              {(step === 1 || step === 5) && <div className="bg-royal-charcoal border border-royal-border p-5 text-xs text-royal-text-muted leading-relaxed">
-                <p className="text-white font-bold mb-1.5">Not sure about something?</p>
-                Pick your best guess and add a note — Robert confirms every detail before building. Prefer to have him measure?{' '}
-                <Link to="/booking" className="text-royal-gold hover:underline">Book an on-site estimate</Link>.
-              </div>}
-            </aside>
           </div>
         </div>
       </section>
@@ -1226,12 +1208,11 @@ export function OrderPage() {
 
 /* ───── review + print helpers ───── */
 
-function StepTitle({ n, title, sub }: { n: number; title: string; sub: string }) {
+function StepTitle({ title, sub }: { title: string; sub: string }) {
   return (
-    <div className="mb-7 pb-4 border-b border-royal-border">
-      <p className="text-[10px] text-royal-gold uppercase tracking-[0.2em] font-bold mb-1">Step {n} of {STEPS.length}</p>
-      <h2 className="font-serif text-2xl text-white font-bold tracking-wide uppercase">{title}</h2>
-      <p className="text-royal-text-muted text-xs mt-1.5">{sub}</p>
+    <div className="mb-8">
+      <h2 className="font-serif text-3xl md:text-4xl text-white uppercase">{title}</h2>
+      <p className="text-royal-text-muted text-base mt-2 leading-relaxed">{sub}</p>
     </div>
   );
 }
@@ -1240,8 +1221,8 @@ function ReviewSection({ title, onEdit, children }: { title: string; onEdit: () 
   return (
     <div className="mb-6 p-5 bg-royal-bg border border-royal-border">
       <div className="flex items-center justify-between mb-3">
-        <h3 className="text-xs text-white uppercase tracking-wider font-bold">{title}</h3>
-        <button type="button" onClick={onEdit} className="text-[10px] uppercase tracking-wider font-bold text-royal-gold hover:text-white flex items-center gap-1">
+        <h3 className="text-lg text-white font-semibold">{title}</h3>
+        <button type="button" onClick={onEdit} className="text-base text-royal-gold hover:text-white min-h-11 flex items-center gap-1">
           <Pencil className="w-3 h-3" /> Edit
         </button>
       </div>

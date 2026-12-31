@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useLocation } from 'react-router-dom';
-import { Menu, X, ChevronRight, Phone } from 'lucide-react';
+import { Menu, X, Phone } from 'lucide-react';
 import { BUSINESS } from '../data/business';
 import { RoyalLogo } from './RoyalLogo';
 import { useDialog } from '../lib/useDialog';
@@ -37,12 +37,12 @@ export function Navigation() {
   }, []);
 
   return (
-    <nav ref={navRef} className={`print:hidden sticky top-0 z-50 w-full backdrop-blur-md border-b transition-all duration-500 py-3 px-6 md:px-12 ${
+    <nav ref={navRef} className={`print:hidden sticky top-0 z-50 w-full border-b transition-colors duration-300 h-20 px-6 md:px-12 flex items-center ${
       scrolled
-        ? 'bg-royal-bg/98 border-royal-border-light shadow-[0_4px_30px_rgba(0,0,0,0.3)]'
-        : 'bg-royal-bg/80 border-transparent'
+        ? 'bg-royal-bg border-royal-border'
+        : 'bg-royal-bg border-transparent'
     }`}>
-      <div className="max-w-7xl mx-auto flex items-center justify-between">
+      <div className="w-full max-w-[1344px] mx-auto flex items-center justify-between">
         
         {/* Logo */}
         <div className="flex-shrink-0">
@@ -52,17 +52,17 @@ export function Navigation() {
         </div>
 
         {/* Desktop Links */}
-        <div className="hidden lg:flex items-center justify-center gap-5 lg:gap-6 xl:gap-8 flex-1 px-4">
+        <div className="hidden lg:flex items-center justify-center gap-6 xl:gap-9 flex-1 px-4">
           {navLinks.map((link) => {
             const isActive = location.pathname === link.href;
             return (
               <Link
                 key={link.href}
                 to={link.href}
-                className={`nav-link-underline whitespace-nowrap text-xs font-bold uppercase tracking-[0.12em] xl:tracking-[0.15em] transition-colors relative pb-1 ${
+                className={`nav-link-underline whitespace-nowrap text-base font-medium transition-colors relative py-2 ${
                   isActive
                     ? 'text-white'
-                    : 'text-royal-text-muted hover:text-white'
+                    : 'text-gray-300 hover:text-white'
                 }`}
               >
                 {link.label}
@@ -76,27 +76,27 @@ export function Navigation() {
 
         {/* Desktop CTA */}
         <div className="hidden lg:flex flex-shrink-0 items-center gap-5">
-          <a href={BUSINESS.phoneHref} className="hidden xl:flex items-center gap-2 text-white text-sm font-bold hover:text-royal-gold transition-colors">
-            <Phone className="w-4 h-4 text-royal-gold" /> {BUSINESS.phoneDisplay}
+          <a href={BUSINESS.phoneHref} className="hidden xl:block py-2 text-white text-base font-semibold hover:text-royal-gold transition-colors">
+            {BUSINESS.phoneDisplay}
           </a>
-          <Link to="/booking" className="px-6 py-2.5 bg-royal-gold text-royal-charcoal font-bold text-xs uppercase tracking-wider hover:bg-white hover:text-royal-charcoal transition-all shadow-[0_0_20px_rgba(201,164,122,0.15)] hover:shadow-[0_0_25px_rgba(201,164,122,0.3)]">
+          <Link to="/booking" className="btn btn-gold !min-h-12 !px-6 !text-base">
             Book an Estimate
           </Link>
         </div>
 
         {/* Mobile: call + menu */}
         <div className="lg:hidden flex items-center gap-1">
-        <a href={BUSINESS.phoneHref} aria-label={`Call ${BUSINESS.phoneDisplay}`} className="p-2 text-royal-gold">
-          <Phone className="w-5 h-5" />
+        <a href={BUSINESS.phoneHref} aria-label={`Call ${BUSINESS.phoneDisplay}`} className="w-12 h-12 inline-flex items-center justify-center text-royal-gold">
+          <Phone className="w-6 h-6" strokeWidth={1.75} />
         </a>
         <button 
-          className="flex-shrink-0 p-2"
+          className="flex-shrink-0 w-12 h-12 inline-flex items-center justify-center -mr-3"
           onClick={() => setMobileOpen(!mobileOpen)}
           aria-expanded={mobileOpen}
           aria-controls="mobile-menu"
           aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
         >
-          {mobileOpen ? <X className="w-6 h-6 text-white" /> : <Menu className="w-6 h-6 text-white" />}
+          {mobileOpen ? <X className="w-7 h-7 text-white" strokeWidth={1.75} /> : <Menu className="w-7 h-7 text-white" strokeWidth={1.75} />}
         </button>
         </div>
 
@@ -111,31 +111,27 @@ export function Navigation() {
 
       {/* Mobile Nav Menu */}
       {/* Closed: inert so its links drop out of the Tab order. */}
-      <div id="mobile-menu" inert={!mobileOpen} className={`lg:hidden absolute top-full left-0 w-full bg-royal-charcoal border-b border-royal-border-light shadow-xl overflow-hidden transition-all duration-500 ease-in-out ${
-        mobileOpen ? 'max-h-[500px] opacity-100' : 'max-h-0 opacity-0'
+      <div id="mobile-menu" inert={!mobileOpen} className={`lg:hidden absolute top-full left-0 w-full bg-royal-bg border-b border-royal-border overflow-hidden transition-all duration-300 ease-out ${
+        mobileOpen ? 'max-h-[620px] opacity-100' : 'max-h-0 opacity-0'
       }`}>
-        <div className="px-6 py-6 space-y-1">
+        <div className="px-6 pt-2 pb-7">
           {navLinks.map((link, idx) => (
             <Link
               key={link.href}
               to={link.href}
               onClick={() => setMobileOpen(false)}
               data-autofocus={idx === 0 ? true : undefined}
-              className={`flex items-center justify-between py-3 px-4 text-sm font-bold uppercase tracking-wider transition-all rounded ${
+              className={`flex items-center justify-between py-3.5 border-b border-royal-border-light font-serif text-2xl transition-colors ${
                 location.pathname === link.href
-                  ? 'text-royal-gold bg-royal-gold/5'
-                  : 'text-royal-text-muted hover:text-white hover:bg-white/5'
+                  ? 'text-royal-gold'
+                  : 'text-white hover:text-royal-gold'
               }`}
-              style={{ animationDelay: `${idx * 0.05}s` }}
             >
               <span>{link.label}</span>
-              <ChevronRight className={`w-4 h-4 transition-colors ${
-                location.pathname === link.href ? 'text-royal-gold' : 'text-royal-border'
-              }`} />
             </Link>
           ))}
-          <div className="pt-4 mt-2 border-t border-royal-border-light">
-            <Link to="/booking" onClick={() => setMobileOpen(false)} className="block text-center w-full px-6 py-3.5 bg-royal-gold text-royal-charcoal font-bold text-xs uppercase tracking-wider hover:bg-white hover:text-royal-charcoal transition-all">
+          <div className="pt-6">
+            <Link to="/booking" onClick={() => setMobileOpen(false)} className="btn btn-gold w-full">
               Book an Estimate
             </Link>
           </div>

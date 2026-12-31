@@ -10,7 +10,7 @@
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
-    <meta name="theme-color" content="#111111" />
+    <meta name="theme-color" content="#131313" />
     <!-- Link previews (texts, Facebook, etc.) point at the custom domain, royalbrandwoodworking.com. -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Royal Brand Woodworking" />
@@ -22,10 +22,9 @@
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <!-- Fonts load here, in parallel with the site's CSS (an @import inside the CSS made them wait for it). -->
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&display=swap" />
+    <!-- The site's two fonts are served from public/fonts (OFL licences beside them), so pages don't wait on Google Fonts. -->
+    <link rel="preload" href="/fonts/playfair-560.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/libre-franklin.woff2" as="font" type="font/woff2" crossorigin />
     <!-- Business details for Google (one entity; matches the Google Business Profile) -->
     <script type="application/ld+json">
 {

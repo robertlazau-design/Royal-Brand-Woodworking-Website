@@ -7,17 +7,10 @@ import { reviewsBy } from '../data/reviews';
 import { SERVICE_PAGES, SERVICE_PATHS, type ServicePath } from '../data/servicePages';
 import { Lightbox } from '../components/Lightbox';
 import { srcSetFor } from '../lib/images';
+import { ClosingCall } from '../components/ClosingCall';
 
-// A small gold line + label above each section heading, as on the Services page.
-function Eyebrow({ children, center = false }: { children: ReactNode; center?: boolean }) {
-  return (
-    <div className={`flex items-center gap-3 text-royal-gold mb-3 ${center ? 'justify-center' : ''}`}>
-      <div className="w-8 h-[1px] bg-royal-gold" />
-      <span className="text-xs font-bold uppercase tracking-[0.25em]">{children}</span>
-      {center && <div className="w-8 h-[1px] bg-royal-gold" />}
-    </div>
-  );
-}
+// A small gold label above a section heading, as on the Services page.
+const Eyebrow = ({ children }: { children: ReactNode }) => <p className="text-royal-gold text-lg font-medium mb-2">{children}</p>;
 
 export function ServiceDetailPage({ path }: { path: ServicePath }) {
   const page = SERVICE_PAGES[path];
@@ -44,10 +37,10 @@ export function ServiceDetailPage({ path }: { path: ServicePath }) {
             </h1>
             <p className="text-gray-200 text-base md:text-lg leading-relaxed max-w-xl mb-8">{page.lead}</p>
             <div className="flex flex-col sm:flex-row gap-3">
-              <Link to="/booking" className="inline-flex items-center justify-center px-8 py-4 bg-royal-gold text-royal-charcoal font-bold text-sm uppercase tracking-wider hover:bg-white transition-all">
+              <Link to="/booking" className="btn btn-gold">
                 Book an Estimate
               </Link>
-              <a href={BUSINESS.phoneHref} data-spot="hero" className="inline-flex items-center justify-center gap-2 px-8 py-4 border border-royal-border text-white font-bold text-sm uppercase tracking-wider hover:border-royal-gold hover:text-royal-gold transition-all">
+              <a href={BUSINESS.phoneHref} data-spot="hero" className="btn btn-line">
                 <Phone className="w-4 h-4" /> Call {BUSINESS.phoneDisplay}
               </a>
             </div>
@@ -75,7 +68,7 @@ export function ServiceDetailPage({ path }: { path: ServicePath }) {
               <li key={point.title} className="bg-royal-charcoal border border-royal-border p-6 md:p-7">
                 <p className="font-serif text-royal-gold text-2xl font-bold mb-3">{String(i + 1).padStart(2, '0')}</p>
                 <h3 className="font-serif text-lg md:text-xl font-bold uppercase tracking-wider mb-2">{point.title}</h3>
-                <p className="text-sm text-royal-text-muted font-light leading-relaxed">{point.text}</p>
+                <p className="text-base text-gray-300 leading-relaxed">{point.text}</p>
               </li>
             ))}
           </ul>
@@ -119,7 +112,7 @@ export function ServiceDetailPage({ path }: { path: ServicePath }) {
                 <div className="p-4 sm:p-5">
                   <p className="text-royal-gold text-sm font-bold mb-1">Step {i + 1}</p>
                   <h3 className="font-serif text-xl font-bold uppercase tracking-wider mb-2">{step.title}</h3>
-                  <p className="text-sm text-gray-300 leading-relaxed">{step.text}</p>
+                  <p className="text-base text-gray-300 leading-relaxed">{step.text}</p>
                 </div>
               </li>
             ))}
@@ -139,7 +132,7 @@ export function ServiceDetailPage({ path }: { path: ServicePath }) {
                   <div className="flex gap-0.5 mb-4" role="img" aria-label="5 out of 5 stars">
                     {[...Array(5)].map((_, i) => <Star key={i} className="w-4 h-4 fill-royal-gold text-royal-gold" />)}
                   </div>
-                  <blockquote className="text-gray-200 font-light text-sm leading-relaxed italic flex-1">“{r.quote}”</blockquote>
+                  <blockquote className="text-gray-200 text-sm leading-relaxed italic flex-1">“{r.quote}”</blockquote>
                   <p className="mt-5 pt-4 border-t border-royal-border text-xs font-bold uppercase tracking-wider">
                     {r.name} <span className="text-royal-text-muted font-medium">· {r.role}</span>
                   </p>
@@ -195,24 +188,7 @@ export function ServiceDetailPage({ path }: { path: ServicePath }) {
         </div>
       </section>
 
-      {/* Call to action */}
-      <section className="py-14 md:py-20 px-6 border-b border-royal-border-light">
-        <div className="max-w-3xl mx-auto text-center">
-          <Eyebrow center>Ready to begin?</Eyebrow>
-          <h2 className="font-serif text-3xl md:text-5xl font-bold uppercase tracking-wider mb-6">Start Your Project</h2>
-          <p className="text-royal-text-muted text-sm md:text-base font-light max-w-xl mx-auto leading-relaxed mb-8">
-            Call Robert or book a time for him to come out and take a look.
-          </p>
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-            <Link to="/booking" className="w-full sm:w-auto px-8 py-4 bg-royal-gold text-royal-charcoal font-bold text-sm uppercase tracking-wider hover:bg-white transition-all">
-              Book an Estimate
-            </Link>
-            <a href={BUSINESS.phoneHref} data-spot="bottom" className="w-full sm:w-auto px-8 py-4 border border-royal-border text-white font-bold text-sm uppercase tracking-wider hover:border-royal-gold hover:text-royal-gold transition-all inline-flex items-center justify-center gap-2">
-              <Phone className="w-4 h-4" /> Call {BUSINESS.phoneDisplay}
-            </a>
-          </div>
-        </div>
-      </section>
+      <ClosingCall />
 
       {open !== null && (
         <Lightbox photos={shown} startIndex={open} title={page.gallery.heading} onClose={() => setOpen(null)} />

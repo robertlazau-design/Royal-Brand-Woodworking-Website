@@ -77,9 +77,7 @@ export function ContactPage() {
       <section className="pt-14 pb-10 md:pt-28 md:pb-16 px-6 border-b border-royal-border-light">
         <div className="max-w-7xl mx-auto text-center">
           <div className="flex items-center justify-center gap-4 text-royal-gold mb-4">
-            <div className="w-12 h-[1px] bg-royal-gold" />
-            <span className="text-xs font-bold tracking-[0.2em] uppercase">Get in Touch</span>
-            <div className="w-12 h-[1px] bg-royal-gold" />
+            <span className="text-lg font-medium">Get in Touch</span>
           </div>
           <h1 className="font-serif text-4xl md:text-6xl text-white font-bold tracking-wide uppercase mb-6">
             Contact <span className="text-royal-gold">Royal Brand</span> Woodworking

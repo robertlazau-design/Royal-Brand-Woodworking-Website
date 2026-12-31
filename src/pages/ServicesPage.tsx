@@ -1,8 +1,9 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Layers, ChefHat, Bath, Armchair, Hammer, DoorOpen, Phone, ArrowRight } from 'lucide-react';
+import { ChefHat, Bath, Armchair, Hammer, ArrowRight } from 'lucide-react';
 import { BUSINESS } from '../data/business';
 import { srcSetFor, smallPhoto } from '../lib/images';
+import { ClosingCall } from '../components/ClosingCall';
 
 const SPECIALTIES = [
   { icon: <ChefHat className="w-5 h-5" />, title: 'Kitchen Remodels', text: "New cabinets designed for your kitchen, built in Robert's shop and installed by him.", to: '/kitchen-cabinets', more: 'Custom kitchen cabinets' },
@@ -44,18 +45,15 @@ export function ServicesPage() {
 
         <div className="max-w-7xl mx-auto text-center relative z-10">
           <div className="flex items-center justify-center gap-4 text-royal-gold mb-4">
-            <div className="w-12 h-[1px] bg-royal-gold" />
-            <span className="text-xs font-bold tracking-[0.2em] uppercase flex items-center gap-1.5">
-              <Layers className="w-4 h-4 inline-block -mt-0.5" />
+            <span className="text-lg font-medium">
               Residential & Commercial
             </span>
-            <div className="w-12 h-[1px] bg-royal-gold" />
           </div>
-          <h1 className="font-serif text-4xl md:text-6xl lg:text-7xl text-white font-bold tracking-widest uppercase mb-6">
+          <h1 className="font-serif text-4xl md:text-6xl lg:text-7xl text-white font-bold uppercase mb-6">
             Our <span className="text-royal-gold">Services</span>
           </h1>
-          <p className="text-royal-text-muted text-sm md:text-base font-light max-w-2xl mx-auto leading-relaxed">
-            Kitchens, bathrooms, furniture and carpentry for homes and businesses in Portland — indoors or out.
+          <p className="text-royal-text-muted text-lg max-w-2xl mx-auto leading-relaxed">
+            Kitchens, bathrooms, furniture and carpentry for homes and businesses in Portland, indoors or out.
           </p>
         </div>
       </section>
@@ -64,8 +62,7 @@ export function ServicesPage() {
       <section className="py-14 md:py-20 px-6 border-b border-royal-border-light">
         <div className="max-w-7xl mx-auto">
           <div className="flex items-center gap-3 text-royal-gold mb-3">
-            <div className="w-8 h-[1px] bg-royal-gold" />
-            <span className="text-xs font-bold uppercase tracking-[0.25em]">We Specialize In</span>
+            <span className="text-lg font-medium">We Specialize In</span>
           </div>
           <h2 className="font-serif text-3xl md:text-5xl font-bold text-white uppercase tracking-wide mb-10">
             What We Build
@@ -76,7 +73,7 @@ export function ServicesPage() {
                 <div className="w-11 h-11 shrink-0 rounded-full border border-royal-gold/30 flex items-center justify-center text-royal-gold md:mb-5">{item.icon}</div>
                 <div>
                   <h3 className="font-serif text-lg md:text-xl font-bold text-white uppercase tracking-wider mb-2 md:mb-3">{item.title}</h3>
-                  <p className="text-sm text-royal-text-muted font-light leading-relaxed">{item.text}</p>
+                  <p className="text-base text-gray-300 leading-relaxed">{item.text}</p>
                   <span className="inline-flex items-center gap-1.5 mt-3 md:mt-4 text-royal-gold text-xs font-bold uppercase tracking-wider group-hover:text-white transition-colors">
                     {item.more} <ArrowRight className="w-3.5 h-3.5" />
                   </span>
@@ -91,18 +88,18 @@ export function ServicesPage() {
             </h3>
             <ul className="grid sm:grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-3">
               {ALSO.map(item => (
-                <li key={item} className="text-sm text-royal-text-muted flex items-center gap-2">
+                <li key={item} className="text-base text-gray-300 flex items-center gap-2">
                   <span className="w-1.5 h-1.5 bg-royal-gold rotate-45 shrink-0" /> {item}
                 </li>
               ))}
             </ul>
-            <p className="text-sm text-gray-300 mt-6">
+            <p className="text-base text-gray-300 mt-6">
               Cabinets for another room?{' '}
               <Link to="/custom-cabinets" className="text-royal-gold font-bold hover:underline">See custom cabinets &amp; built-ins</Link>
             </p>
             <p className="text-xs text-royal-text-muted mt-6 pt-5 border-t border-royal-border">
-              Not sure if we do it? Just ask — call Robert at{' '}
-              <a href={BUSINESS.phoneHref} className="text-royal-gold hover:underline">{BUSINESS.phoneDisplay}</a>.
+              Not sure if we do it? Just ask. Call Robert at{' '}
+              <a href={BUSINESS.phoneHref} className="text-royal-gold underline underline-offset-4">{BUSINESS.phoneDisplay}</a>.
             </p>
           </div>
         </div>
@@ -114,9 +111,8 @@ export function ServicesPage() {
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
             <div>
               <div className="flex items-center gap-3 text-royal-gold mb-3">
-                <div className="w-8 h-[1px] bg-royal-gold" />
-                <span className="text-xs font-bold uppercase tracking-[0.25em] flex items-center gap-1.5">
-                  <DoorOpen className="w-3.5 h-3.5" /> Also Available
+                <span className="text-lg font-medium">
+                  Also Available
                 </span>
               </div>
               <h2 className="font-serif text-3xl md:text-5xl font-bold text-white uppercase tracking-wide">Custom Doors</h2>
@@ -124,7 +120,7 @@ export function ServicesPage() {
                 Just need new cabinet doors? They're built to order in your sizes. Here's how a door comes together.
               </p>
             </div>
-            <Link to="/order" className="shrink-0 px-7 py-4 bg-royal-gold text-royal-charcoal font-bold text-sm uppercase tracking-wider hover:bg-white hover:text-royal-charcoal transition-all">
+            <Link to="/order" className="btn btn-gold shrink-0">
               Order Doors Online
             </Link>
           </div>
@@ -138,7 +134,7 @@ export function ServicesPage() {
                 <div className="p-4 sm:p-5">
                   <p className="text-royal-gold text-sm font-bold mb-1">Step {i + 1}</p>
                   <h3 className="font-serif text-xl font-bold text-white uppercase tracking-wider mb-2">{step.title}</h3>
-                  <p className="text-sm text-gray-300 leading-relaxed">{step.text}</p>
+                  <p className="text-base text-gray-300 leading-relaxed">{step.text}</p>
                 </div>
               </li>
             ))}
@@ -146,36 +142,7 @@ export function ServicesPage() {
         </div>
       </section>
 
-      {/* Bottom call to action */}
-      <section className="py-14 md:py-20 px-6 bg-royal-charcoal border-b border-royal-border-light">
-        <div className="max-w-5xl mx-auto text-center">
-          <div className="flex items-center justify-center gap-3 text-royal-gold mb-4">
-            <div className="w-8 h-[1px] bg-royal-gold" />
-            <span className="text-xs font-bold uppercase tracking-[0.25em]">Ready to begin?</span>
-            <div className="w-8 h-[1px] bg-royal-gold" />
-          </div>
-          <h2 className="font-serif text-3xl md:text-5xl font-bold text-white uppercase tracking-wider mb-6">
-            Start Your Project
-          </h2>
-          <p className="text-royal-text-muted text-sm md:text-base font-light max-w-xl mx-auto leading-relaxed mb-8">
-            Call Robert or book a time for him to come out and take a look.
-          </p>
-          <div className="flex flex-wrap items-center justify-center gap-4">
-            <Link
-              to="/booking"
-              className="px-8 py-3.5 bg-royal-gold text-royal-charcoal font-bold text-xs uppercase tracking-[0.15em] hover:bg-white hover:text-royal-charcoal transition-all shadow-[0_0_20px_rgba(201,164,122,0.2)]"
-            >
-              Book an Estimate
-            </Link>
-            <a
-              href={BUSINESS.phoneHref}
-              className="px-8 py-3.5 border border-royal-border text-white font-bold text-xs uppercase tracking-[0.15em] hover:border-royal-gold hover:text-royal-gold transition-all inline-flex items-center gap-2"
-            >
-              <Phone className="w-4 h-4" /> Call {BUSINESS.phoneDisplay}
-            </a>
-          </div>
-        </div>
-      </section>
+      <ClosingCall />
     </div>
   );
 }
